@@ -1,0 +1,18 @@
+import Header from "@/components/header";
+import { AppSidebar } from "@/components/ui/app-sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { Outlet } from "react-router";
+
+const SidebarLayout = () => {
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <main className="w-full p-2">
+        <Header />
+        <Outlet />
+      </main>
+    </SidebarProvider>
+  );
+};
+
+export default SidebarLayout;
