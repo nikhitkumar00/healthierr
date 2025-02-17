@@ -1,4 +1,4 @@
-import { Home, PlusCircle, List, GalleryVerticalEnd, UserPlus, Users, Download, Upload } from "lucide-react";
+import { Home, PlusCircle, List, UserPlus, Users, Download, Upload, HeartPulse } from "lucide-react";
 import { NavLink, useLocation } from "react-router";
 import {
   Sidebar,
@@ -50,7 +50,7 @@ export function AppSidebar() {
           <SidebarMenuButton size={"lg"} asChild>
             <div className="flex items-center gap-2">
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <GalleryVerticalEnd className="size-4" />
+                <HeartPulse className="size-4" />
               </div>
               <div className="flex flex-col gap-0.5 leading-none">
                 <span className="font-semibold">Healthierr</span>

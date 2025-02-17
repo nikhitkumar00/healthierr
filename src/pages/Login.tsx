@@ -1,4 +1,4 @@
-import { GalleryVerticalEnd } from "lucide-react";
+import { HeartPulse } from "lucide-react";
 
 import LoginForm from "@/components/LoginForm";
 import { Link } from "react-router";
@@ -16,7 +16,7 @@ export default function LoginPage() {
         <div className="flex justify-center gap-2 md:justify-start">
           <Link to={"/"} className="flex items-center gap-2 font-medium">
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <GalleryVerticalEnd className="size-4" />
+              <HeartPulse className="size-4" />
             </div>
             Healthierr
           </Link>

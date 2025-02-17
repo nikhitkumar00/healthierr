@@ -1,4 +1,4 @@
-import { User, Weight } from "@/types/dbtypes";
+import { Weight } from "@/types/dbtypes";
 import PocketBase from "pocketbase";
 
 /**
@@ -8,19 +8,16 @@ export const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL);
 
 /**
  *
- * ------------------------- AUTHENTICATION FUNCTIONS -------------------------
+ * ------------------------- @AUTHENTICATIONFUNCTIONS -------------------------
  *
  */
 
 /**
  * Login the user
- * @param email
- * @param password
  */
 export async function login(email: string, password: string) {
   try {
-    const authData = await pb.collection("users").authWithPassword(email, password);
-    return authData;
+    return await pb.collection("users").authWithPassword(email, password);
   } catch (error) {
     console.error(error);
   }
@@ -28,9 +25,6 @@ export async function login(email: string, password: string) {
 
 /**
  * Signup the user
- * @param email
- * @param password
- * @param passwordConfirm
  */
 export async function signup(email: string, password: string, passwordConfirm: string) {
   await pb.collection("users").create({ email: email, password: password, passwordConfirm: passwordConfirm });
@@ -45,7 +39,7 @@ export function logout() {
 
 /**
  *
- * ------------------------- CRUD OPERATIONS -------------------------
+ * ------------------------- @CRUDOPERATIONS -------------------------
  *
  */
 
@@ -54,12 +48,4 @@ export function logout() {
  */
 export async function getWeights(): Promise<Weight[]> {
   return await pb.collection("weight_tracker").getFullList<Weight>({ sort: "-date" });
-}
-
-export async function getUserInfo(): Promise<User> {
-  const userId = pb.authStore.model?.id;
-  if (!userId) {
-    throw new Error("User is not authenticated");
-  }
-  return await pb.collection("users").getOne(userId);
 }
