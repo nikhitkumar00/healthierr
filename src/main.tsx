@@ -1,13 +1,13 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { createRoot } from "react-dom/client";
-import "./index.css";
 import { ThemeProvider } from "./components/ui/theme-provider.tsx";
 import AuthRoute from "./components/AuthRoute.tsx";
+import "./index.css";
 
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const SidebarLayout = lazy(() => import("./layouts/SidebarLayout.tsx"));
-const Login = lazy(() => import("./components/Login.tsx"));
+const Login = lazy(() => import("./pages/Login.tsx"));
 const Signup = lazy(() => import("./components/Signup.tsx"));
 const Log = lazy(() => import("./pages/Log.tsx"));
 const Add = lazy(() => import("./pages/Add.tsx"));
