@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { ThemeProvider } from "./components/ui/theme-provider.tsx";
+import AuthRoute from "./components/AuthRoute.tsx";
 
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const SidebarLayout = lazy(() => import("./layouts/SidebarLayout.tsx"));
@@ -24,34 +25,42 @@ createRoot(document.getElementById("root")!).render(
           <Route
             path="/"
             element={
-              <Suspense fallback={LoadingFallback()}>
-                <SidebarLayout />
-              </Suspense>
+              <AuthRoute>
+                <Suspense fallback={LoadingFallback()}>
+                  <SidebarLayout />
+                </Suspense>
+              </AuthRoute>
             }
           >
             <Route
               index
-              path="/dashboard"
+              path="/"
               element={
-                <Suspense fallback={LoadingFallback()}>
-                  <Dashboard />
-                </Suspense>
+                <AuthRoute>
+                  <Suspense fallback={LoadingFallback()}>
+                    <Dashboard />
+                  </Suspense>
+                </AuthRoute>
               }
             />
             <Route
               path="/log"
               element={
-                <Suspense fallback={LoadingFallback()}>
-                  <Log />
-                </Suspense>
+                <AuthRoute>
+                  <Suspense fallback={LoadingFallback()}>
+                    <Log />
+                  </Suspense>
+                </AuthRoute>
               }
             />
             <Route
               path="/add"
               element={
-                <Suspense fallback={LoadingFallback()}>
-                  <Add />
-                </Suspense>
+                <AuthRoute>
+                  <Suspense fallback={LoadingFallback()}>
+                    <Add />
+                  </Suspense>
+                </AuthRoute>
               }
             />
           </Route>

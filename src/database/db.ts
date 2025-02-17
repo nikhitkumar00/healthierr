@@ -4,7 +4,7 @@ import PocketBase from "pocketbase";
 /**
  * PocketBase Client instance
  */
-export const pb = new PocketBase("https://vertical-satisfied.pockethost.io");
+export const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL);
 
 /**
  *
