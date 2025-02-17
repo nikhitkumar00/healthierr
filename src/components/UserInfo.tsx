@@ -8,6 +8,7 @@ import { getUserInfo, logout, pb } from "@/database/db";
 import { useNavigate } from "react-router";
 
 import { User } from "@/types/dbtypes";
+import { SidebarMenuButton } from "./ui/sidebar";
 
 const UserInfo = () => {
   const navigate = useNavigate();
@@ -27,8 +28,8 @@ const UserInfo = () => {
     fetchUserInfo();
   }, []);
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    logout();
     navigate("/login");
   };
 
@@ -37,16 +38,16 @@ const UserInfo = () => {
   }
 
   return (
-    <div className="flex items-center justify-between p-2 rounded bg-muted">
+    <SidebarMenuButton size={"lg"} className="flex items-center justify-between">
       <Avatar>
         <AvatarImage src={avatarUrl || ""} alt={user?.name || "User Avatar"} className="size-8" />
         <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
       </Avatar>
       <span className="ml-2 text-sm">{user?.name}</span>
-      <Button size="icon" variant="link" onClick={handleLogout}>
+      <Button size="icon" variant="outline" onClick={handleLogout}>
         <LogOutIcon />
       </Button>
-    </div>
+    </SidebarMenuButton>
   );
 };
 

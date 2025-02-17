@@ -1,14 +1,17 @@
-import { StrictMode } from "react";
+import { StrictMode, lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import Dashboard from "./pages/Dashboard.tsx";
 import { ThemeProvider } from "./components/ui/theme-provider.tsx";
-import SidebarLayout from "./layouts/SidebarLayout.tsx";
-import Login from "./components/Login.tsx";
-import Signup from "./components/Signup.tsx";
-import Log from "./pages/Log.tsx";
-import Add from "./pages/Add.tsx";
+
+const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
+const SidebarLayout = lazy(() => import("./layouts/SidebarLayout.tsx"));
+const Login = lazy(() => import("./components/Login.tsx"));
+const Signup = lazy(() => import("./components/Signup.tsx"));
+const Log = lazy(() => import("./pages/Log.tsx"));
+const Add = lazy(() => import("./pages/Add.tsx"));
+
+const LoadingFallback = () => <div className="loader">Loading...</div>;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -18,18 +21,61 @@ createRoot(document.getElementById("root")!).render(
           {/**
            * Routes for authenticated users
            */}
-          <Route path="/" element={<SidebarLayout />}>
-            <Route index path="/dashboard" element={<Dashboard />} />
-            <Route path="/log" element={<Log />} />
-            <Route path="/add" element={<Add />} />
+          <Route
+            path="/"
+            element={
+              <Suspense fallback={LoadingFallback()}>
+                <SidebarLayout />
+              </Suspense>
+            }
+          >
+            <Route
+              index
+              path="/dashboard"
+              element={
+                <Suspense fallback={LoadingFallback()}>
+                  <Dashboard />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/log"
+              element={
+                <Suspense fallback={LoadingFallback()}>
+                  <Log />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/add"
+              element={
+                <Suspense fallback={LoadingFallback()}>
+                  <Add />
+                </Suspense>
+              }
+            />
           </Route>
 
           {/**
            * Routes for authentication
            */}
           <Route>
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+            <Route
+              path="/login"
+              element={
+                <Suspense fallback={LoadingFallback()}>
+                  <Login />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/signup"
+              element={
+                <Suspense fallback={LoadingFallback()}>
+                  <Signup />
+                </Suspense>
+              }
+            />
           </Route>
         </Routes>
       </BrowserRouter>
