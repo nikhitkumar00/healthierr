@@ -1,4 +1,4 @@
-import { Weight } from "@/types/dbtypes";
+import { WeightData } from "@/types/dbtypes";
 import PocketBase from "pocketbase";
 
 /**
@@ -13,7 +13,7 @@ pb.autoCancellation(true);
  */
 
 /**
- * Login the user using email and password
+ * Logs the user in using email and password
  * @param email - User's email
  * @param password - User's password
  * @returns Authentication data or undefined if the login fails
@@ -27,7 +27,7 @@ export async function login(email: string, password: string) {
 }
 
 /**
- * Signup the user by creating a new account
+ * Signs the user up by creating a new account
  * @param email - User's email
  * @param password - User's password
  * @param passwordConfirm - Confirmation of user's password
@@ -42,9 +42,9 @@ export async function signup(email: string, password: string, passwordConfirm: s
 }
 
 /**
- * Logout the user by clearing the authentication store
+ * Logs the user out by clearing the authentication store
  */
-export function logout() {
+export function logout(): void {
   pb.authStore.clear();
 }
 
@@ -53,20 +53,46 @@ export function logout() {
  */
 
 /**
- * Get all user weights from the 'weight_tracker' collection
- * Sorted by date in descending order
- * @returns A promise that resolves to an array of Weight objects
- */
-export const userWeights: Promise<Weight[]> = pb.collection("weight_tracker").getFullList<Weight>({ sort: "-date" });
-
-/**
- * Fetch the height of the authenticated user
+ * Fetches the height of the authenticated user
+ * @returns The user's height or undefined if the user is not authenticated
  */
 export const userHeight = pb
   .collection("users")
   .getOne(pb.authStore.record?.id as string)
-  .then((user) => user.height);
+  .then((user) => user?.height);
 
+/**
+ * Fetches the weights of the authenticated user
+ * @returns An array of weight entries or undefined if the user is not authenticated
+ */
+export const userWeights: Promise<WeightData[]> = pb
+  .collection("weight_tracker")
+  .getFullList({ sort: "-date" })
+  .then(async (weights) => {
+    const _userHeight = parseFloat(await userHeight) / 100;
+
+    return weights.map((entry, index, arr) => {
+      const weightNumber = parseFloat(entry.weight);
+      const bmi = weightNumber / (_userHeight * _userHeight);
+      const nextWeight = index < arr.length - 1 ? parseFloat(arr[index + 1].weight) : null;
+      const change = nextWeight !== null ? weightNumber - nextWeight : null;
+
+      return {
+        id: entry.id,
+        date: entry.date,
+        weight: weightNumber,
+        bmi: parseFloat(bmi.toFixed(2)),
+        change: change !== null ? parseFloat(change.toFixed(2)) : null,
+      };
+    });
+  });
+
+/**
+ * Adds a new weight entry for the authenticated user
+ * @param date - Date of the weight entry
+ * @param weight - Weight of the user
+ * @returns A promise that resolves to the newly created weight entry
+ */
 export async function addWeight(date: Date, weight: number) {
   return pb.collection("weight_tracker").create({ date, weight, user: pb.authStore.record?.id as string });
 }
