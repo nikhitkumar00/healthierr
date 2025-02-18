@@ -9,6 +9,14 @@ export type Weight = {
   weight: string;
 };
 
+export type WeightData = {
+  id: string;
+  date: string;
+  weight: number;
+  bmi: number;
+  change: number | null;
+};
+
 export type User = {
   id: string;
   collectionId: string;
@@ -20,4 +28,5 @@ export type User = {
   verified: boolean;
   name: string;
   avatar?: string;
+  height: string;
 };

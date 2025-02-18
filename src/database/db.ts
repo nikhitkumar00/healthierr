@@ -49,3 +49,8 @@ export function logout() {
 export async function getWeights(): Promise<Weight[]> {
   return await pb.collection("weight_tracker").getFullList<Weight>({ sort: "-date" });
 }
+
+export async function getHeight() {
+  const user = await pb.collection("users").getOne(pb.authStore.model?.id as string);
+  return user.height;
+}
