@@ -10,7 +10,7 @@ import { logout, pb } from "@/database/db";
 import { User } from "@/types/dbtypes";
 
 const UserInfo = () => {
-  const userData = pb.authStore.model as User;
+  const userData = pb.authStore.record as User;
   const navigate = useNavigate();
   const [avatarURL, setAvatarURL] = useState<string>("");
 

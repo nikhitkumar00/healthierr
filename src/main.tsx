@@ -5,6 +5,7 @@ import { ThemeProvider } from "./components/ui/theme-provider.tsx";
 import AuthRoute from "./components/AuthRoute.tsx";
 import "./index.css";
 
+// Lazy-loaded components
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const SidebarLayout = lazy(() => import("./layouts/SidebarLayout.tsx"));
 const Login = lazy(() => import("./pages/Login.tsx"));
@@ -12,79 +13,68 @@ const Signup = lazy(() => import("./components/Signup.tsx"));
 const Log = lazy(() => import("./pages/Log.tsx"));
 const Add = lazy(() => import("./pages/Add.tsx"));
 
-const LoadingFallback = () => <div className="loader">Loading...</div>;
+// Suspense wrapper to avoid repeating fallback
+const LazyWrapper = ({ children }: { children: React.ReactNode }) => <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
       <BrowserRouter>
         <Routes>
-          {/**
-           * Routes for authenticated users
-           */}
+          {/* Protected Routes (Requires Authentication) */}
           <Route
             path="/"
             element={
               <AuthRoute>
-                <Suspense fallback={LoadingFallback()}>
+                <LazyWrapper>
                   <SidebarLayout />
-                </Suspense>
+                </LazyWrapper>
               </AuthRoute>
             }
           >
             <Route
               index
-              path="/"
               element={
-                <AuthRoute>
-                  <Suspense fallback={LoadingFallback()}>
-                    <Dashboard />
-                  </Suspense>
-                </AuthRoute>
+                <LazyWrapper>
+                  <Dashboard />
+                </LazyWrapper>
               }
             />
             <Route
-              path="/log"
+              path="log"
               element={
-                <AuthRoute>
-                  <Suspense fallback={LoadingFallback()}>
-                    <Log />
-                  </Suspense>
-                </AuthRoute>
+                <LazyWrapper>
+                  <Log />
+                </LazyWrapper>
               }
             />
             <Route
-              path="/add"
+              path="add"
               element={
-                <AuthRoute>
-                  <Suspense fallback={LoadingFallback()}>
-                    <Add />
-                  </Suspense>
-                </AuthRoute>
+                <LazyWrapper>
+                  <Add />
+                </LazyWrapper>
               }
             />
           </Route>
-          {/**
-           * Routes for authentication
-           */}
-          <Route>
-            <Route
-              path="/login"
-              element={
-                <Suspense fallback={LoadingFallback()}>
-                  <Login />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/signup"
-              element={
-                <Suspense fallback={LoadingFallback()}>
-                  <Signup />
-                </Suspense>
-              }
-            />
-          </Route>
+
+          {/* Public Routes (No Authentication Required) */}
+          <Route
+            path="/login"
+            element={
+              <LazyWrapper>
+                <Login />
+              </LazyWrapper>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <LazyWrapper>
+                <Signup />
+              </LazyWrapper>
+            }
+          />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>
