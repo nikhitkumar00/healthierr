@@ -66,3 +66,7 @@ export const userHeight = pb
   .collection("users")
   .getOne(pb.authStore.record?.id as string)
   .then((user) => user.height);
+
+export async function addWeight(date: Date, weight: number) {
+  return pb.collection("weight_tracker").create({ date, weight, user: pb.authStore.record?.id as string });
+}

@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "./components/ui/theme-provider.tsx";
 import AuthRoute from "./components/AuthRoute.tsx";
 import "./index.css";
+import { Toaster } from "./components/ui/sonner.tsx";
 
 // Lazy-loaded components
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
@@ -77,6 +78,7 @@ createRoot(document.getElementById("root")!).render(
           />
         </Routes>
       </BrowserRouter>
+      <Toaster />
     </ThemeProvider>
   </StrictMode>
 );

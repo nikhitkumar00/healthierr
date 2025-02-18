@@ -22,8 +22,8 @@ export function AppSidebar() {
       title: "Measurements",
       items: [
         { title: "Dashboard", url: "/", icon: Home },
-        { title: "Log Weight", url: "/log", icon: List },
-        { title: "Add Weight", url: "/new", icon: PlusCircle },
+        { title: "View Measurements", url: "/log", icon: List },
+        { title: "Add Measurements", url: "/add", icon: PlusCircle },
       ],
     },
     {
