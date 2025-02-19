@@ -9,7 +9,7 @@ export const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL);
 pb.autoCancellation(false);
 
 /**
- * ------------------------- @AUTHENTICATIONFUNCTIONS -------------------------
+ * ------------------------- AUTHENTICATION FUNCTIONS -------------------------
  */
 
 /**
@@ -49,7 +49,7 @@ export function logout(): void {
 }
 
 /**
- * ------------------------- @CRUDOPERATIONS -------------------------
+ * ------------------------- CRUD OPERATIONS -------------------------
  */
 
 /**

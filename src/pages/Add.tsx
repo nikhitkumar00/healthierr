@@ -34,7 +34,6 @@ export default function AddWeightForm() {
       const res = await addWeight(date, weight);
       if (res) {
         toast.success("Weight logged successfully!");
-        // Refresh the global state after adding a new weight
         await refreshWeights();
         navigate("/log");
         return { success: true, message: "Weight logged successfully" };
