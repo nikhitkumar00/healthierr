@@ -9,22 +9,22 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { CalendarIcon, Minus, Plus } from "lucide-react";
-import { addWeight, userWeights } from "@/database/db";
+import { addWeight } from "@/database/db";
 import { toast } from "sonner";
+import { useWeightsContext } from "@/context/WeightsContext";
 
 export default function AddWeightForm() {
   const [formData, setFormData] = useState({ date: new Date(), weight: 0 });
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { weights, refreshWeights } = useWeightsContext();
 
+  // Set initial weight from the latest weight in global state
   useEffect(() => {
-    userWeights
-      .then((res) => {
-        const weight = res[0]?.weight || 0;
-        setFormData((prev) => ({ ...prev, weight }));
-      })
-      .catch((err) => setError(err.message));
-  }, []);
+    if (weights.length > 0) {
+      setFormData((prev) => ({ ...prev, weight: weights[0].weight }));
+    }
+  }, [weights]);
 
   const submitAction = async (_prevState: any, formData: FormData) => {
     try {
@@ -34,18 +34,25 @@ export default function AddWeightForm() {
       const res = await addWeight(date, weight);
       if (res) {
         toast.success("Weight logged successfully!");
+        // Refresh the global state after adding a new weight
+        await refreshWeights();
         navigate("/log");
         return { success: true, message: "Weight logged successfully" };
       }
     } catch {
       toast.error("Failed to log weight. Try again later.");
+      setError("Failed to log weight. Try again later.");
       return { success: false, message: "Failed to log weight. Try again later." };
     }
   };
+
   const [, formAction, isPending] = useActionState(submitAction, { success: false, message: "" });
 
   const adjustWeight = (amount: number) => {
-    setFormData((prev) => ({ ...prev, weight: Math.max(0, parseFloat((prev.weight + amount).toFixed(1))) }));
+    setFormData((prev) => ({
+      ...prev,
+      weight: Math.max(0, parseFloat((prev.weight + amount).toFixed(1))),
+    }));
   };
 
   return (

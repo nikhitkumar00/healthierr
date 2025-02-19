@@ -1,15 +1,12 @@
-import { userWeights } from "@/database/db";
+import { useWeightsContext } from "@/context/WeightsContext";
 import { cn, formatDate } from "@/lib/utils";
-import { WeightData } from "@/types/dbtypes";
 import { ChevronsDown, ChevronsUp } from "lucide-react";
-import { useEffect, useState } from "react";
 
 const Log = () => {
-  const [data, setData] = useState<WeightData[]>([]);
+  const { weights, loading, error } = useWeightsContext();
 
-  useEffect(() => {
-    userWeights.then((res) => setData(res));
-  }, []);
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>Error: {error.message}</div>;
 
   return (
     <div className="overflow-auto h-[calc(100svh-70px)]">
@@ -20,7 +17,7 @@ const Log = () => {
           <div>BMI</div>
           <div>Change</div>
         </li>
-        {data.map((weight) => (
+        {weights.map((weight) => (
           <li key={weight.id} className="flex justify-between items-stretch *:flex *:justify-center *:items-center *:flex-1 border h-12 my-1 rounded">
             <div className="bg-secondary rounded font-medium">{formatDate(weight.date)}</div>
             <div>{weight.weight} kg</div>

@@ -1,4 +1,4 @@
-import { WeightData } from "@/types/dbtypes";
+import { Weight, WeightData } from "@/types/dbtypes";
 import PocketBase from "pocketbase";
 
 /**
@@ -6,7 +6,7 @@ import PocketBase from "pocketbase";
  * Configured with the URL from environment variables
  */
 export const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL);
-pb.autoCancellation(true);
+pb.autoCancellation(false);
 
 /**
  * ------------------------- @AUTHENTICATIONFUNCTIONS -------------------------
@@ -65,28 +65,29 @@ export const userHeight = pb
  * Fetches the weights of the authenticated user
  * @returns An array of weight entries or undefined if the user is not authenticated
  */
-export const userWeights: Promise<WeightData[]> = pb
-  .collection("weight_tracker")
-  .getFullList({ sort: "-date" })
-  .then(async (weights) => {
-    const _userHeight = parseFloat(await userHeight) / 100;
+export async function fetchUserWeights(): Promise<WeightData[]> {
+  return pb
+    .collection("weight_tracker")
+    .getFullList<Weight>({ sort: "-date" })
+    .then(async (weights) => {
+      const _userHeight = parseFloat(await userHeight) / 100;
 
-    return weights.map((entry, index, arr) => {
-      const weightNumber = parseFloat(entry.weight);
-      const bmi = weightNumber / (_userHeight * _userHeight);
-      const nextWeight = index < arr.length - 1 ? parseFloat(arr[index + 1].weight) : null;
-      const change = nextWeight !== null ? weightNumber - nextWeight : null;
+      return weights.map((entry, index, arr) => {
+        const weightNumber = parseFloat(entry.weight);
+        const bmi = weightNumber / (_userHeight * _userHeight);
+        const nextWeight = index < arr.length - 1 ? parseFloat(arr[index + 1].weight) : null;
+        const change = nextWeight !== null ? weightNumber - nextWeight : null;
 
-      return {
-        id: entry.id,
-        date: entry.date,
-        weight: weightNumber,
-        bmi: parseFloat(bmi.toFixed(2)),
-        change: change !== null ? parseFloat(change.toFixed(2)) : null,
-      };
+        return {
+          id: entry.id,
+          date: entry.date,
+          weight: weightNumber,
+          bmi: parseFloat(bmi.toFixed(2)),
+          change: change !== null ? parseFloat(change.toFixed(2)) : null,
+        };
+      });
     });
-  });
-
+}
 /**
  * Adds a new weight entry for the authenticated user
  * @param date - Date of the weight entry

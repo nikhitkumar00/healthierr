@@ -5,6 +5,7 @@ import { ThemeProvider } from "./components/ui/theme-provider.tsx";
 import AuthRoute from "./components/AuthRoute.tsx";
 import "./index.css";
 import { Toaster } from "./components/ui/sonner.tsx";
+import { WeightsProvider } from "./context/WeightsContext.tsx";
 
 // Lazy-loaded components
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
@@ -20,65 +21,67 @@ const LazyWrapper = ({ children }: { children: React.ReactNode }) => <Suspense f
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
-      <BrowserRouter>
-        <Routes>
-          {/* Protected Routes (Requires Authentication) */}
-          <Route
-            path="/"
-            element={
-              <AuthRoute>
-                <LazyWrapper>
-                  <SidebarLayout />
-                </LazyWrapper>
-              </AuthRoute>
-            }
-          >
+      <WeightsProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Protected Routes (Requires Authentication) */}
             <Route
-              index
+              path="/"
               element={
-                <LazyWrapper>
-                  <Dashboard />
-                </LazyWrapper>
+                <AuthRoute>
+                  <LazyWrapper>
+                    <SidebarLayout />
+                  </LazyWrapper>
+                </AuthRoute>
               }
-            />
-            <Route
-              path="log"
-              element={
-                <LazyWrapper>
-                  <Log />
-                </LazyWrapper>
-              }
-            />
-            <Route
-              path="add"
-              element={
-                <LazyWrapper>
-                  <Add />
-                </LazyWrapper>
-              }
-            />
-          </Route>
+            >
+              <Route
+                index
+                element={
+                  <LazyWrapper>
+                    <Dashboard />
+                  </LazyWrapper>
+                }
+              />
+              <Route
+                path="log"
+                element={
+                  <LazyWrapper>
+                    <Log />
+                  </LazyWrapper>
+                }
+              />
+              <Route
+                path="add"
+                element={
+                  <LazyWrapper>
+                    <Add />
+                  </LazyWrapper>
+                }
+              />
+            </Route>
 
-          {/* Public Routes (No Authentication Required) */}
-          <Route
-            path="/login"
-            element={
-              <LazyWrapper>
-                <Login />
-              </LazyWrapper>
-            }
-          />
-          <Route
-            path="/signup"
-            element={
-              <LazyWrapper>
-                <Signup />
-              </LazyWrapper>
-            }
-          />
-        </Routes>
-      </BrowserRouter>
-      <Toaster />
+            {/* Public Routes (No Authentication Required) */}
+            <Route
+              path="/login"
+              element={
+                <LazyWrapper>
+                  <Login />
+                </LazyWrapper>
+              }
+            />
+            <Route
+              path="/signup"
+              element={
+                <LazyWrapper>
+                  <Signup />
+                </LazyWrapper>
+              }
+            />
+          </Routes>
+        </BrowserRouter>
+        <Toaster />
+      </WeightsProvider>
     </ThemeProvider>
   </StrictMode>
 );
