@@ -12,11 +12,13 @@ import {
   SidebarMenuSubItem,
   SidebarFooter,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import UserInfo from "../UserInfo";
 
 export function AppSidebar() {
   const location = useLocation();
+  const sidebar = useSidebar();
   const navData = [
     {
       title: "Measurements",
@@ -74,8 +76,8 @@ export function AppSidebar() {
                 <SidebarMenuSub>
                   {menu.items.map((item) => (
                     <SidebarMenuSubItem key={item.title}>
-                      <SidebarMenuSubButton asChild isActive={location.pathname === item.url}>
-                        <NavLink to={item.url} className="flex items-center gap-2 py-2 px-2">
+                      <SidebarMenuSubButton asChild isActive={location.pathname === item.url} onClick={() => sidebar.setOpenMobile(false)}>
+                        <NavLink to={item.url} className="flex items-center gap-2 p-2">
                           <item.icon className="w-4 h-4" />
                           <span>{item.title}</span>
                         </NavLink>
