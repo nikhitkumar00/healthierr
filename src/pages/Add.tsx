@@ -83,7 +83,7 @@ export default function AddWeightForm() {
             <div className="flex flex-col gap-2">
               <Label>Weight (kg)</Label>
               <div className="flex items-center gap-2">
-                <Button type="button" size="icon" variant="outline" onClick={() => adjustWeight(-0.1)}>
+                <Button className="bg-primary text-background aspect-square" type="button" size="icon" variant="outline" onClick={() => adjustWeight(-0.1)}>
                   <Minus />
                 </Button>
                 <Input
@@ -92,8 +92,9 @@ export default function AddWeightForm() {
                   step="0.1"
                   value={formData.weight}
                   onChange={(e) => setFormData({ ...formData, weight: parseFloat(e.target.value) || 0 })}
+                  autoFocus
                 />
-                <Button type="button" size="icon" variant="outline" onClick={() => adjustWeight(0.1)}>
+                <Button className="bg-primary text-background aspect-square" type="button" size="icon" variant="outline" onClick={() => adjustWeight(0.1)}>
                   <Plus />
                 </Button>
               </div>

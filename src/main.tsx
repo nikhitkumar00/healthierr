@@ -8,7 +8,7 @@ import { WeightsProvider } from "./context/WeightsContext.tsx";
 import LazyWrapper from "./components/Loaders/LazyWrapper.tsx";
 
 // Lazy-loaded components
-const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
+const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard.tsx"));
 const SidebarLayout = lazy(() => import("./layouts/SidebarLayout.tsx"));
 const Login = lazy(() => import("./pages/Login.tsx"));
 const Signup = lazy(() => import("./components/Signup.tsx"));
