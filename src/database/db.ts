@@ -49,17 +49,60 @@ export function logout(): void {
 }
 
 /**
- * ------------------------- CRUD OPERATIONS -------------------------
+ * ------------------------- USER DATA FUNCTIONS -------------------------
  */
 
 /**
- * Fetches the height of the authenticated user
- * @returns The user's height or undefined if the user is not authenticated
+ * Fetches the authenticated user's data from the database
+ * @returns A promise that resolves to the user record
  */
-export const userHeight = pb
-  .collection("users")
-  .getOne(pb.authStore.record?.id as string)
-  .then((user) => user?.height);
+export const user = pb.collection("users").getOne(pb.authStore.record?.id as string);
+
+/**
+ * Extracts the user's name from the user record
+ * @returns A promise that resolves to the user's name
+ */
+export const userName = user.then((user) => user.name);
+
+/**
+ * Extracts the user's height from the user record
+ * @returns A promise that resolves to the user's height
+ */
+export const userHeight = user.then((user) => user.height);
+
+/**
+ * Extracts the user's age from the user record
+ * @returns A promise that resolves to the user's age
+ */
+export const userAge = user.then((user) => user.age);
+
+/**
+ * Extracts the user's gender from the user record
+ * @returns A promise that resolves to the user's gender
+ */
+export const userGender = user.then((user) => user.gender);
+
+/**
+ * Extracts the user's target weight from the user record
+ * @returns A promise that resolves to the user's target weight
+ */
+export const userTarget = user.then((user) => user.target);
+
+/**
+ * Extracts the user's friends list from the user record
+ * @returns A promise that resolves to the user's friends array
+ */
+export const userFriends = user.then((user) => user.friends);
+
+/**
+ * Extracts the user's avatar URL from the user record
+ * @returns A promise that resolves to the user's avatar URL or null if no avatar is set
+ */
+export const userAvatar = user.then((user) => (user.avatar ? pb.files.getURL(user, user.avatar) : null));
+
+/**
+ * ------------------------- CRUD OPERATIONS -------------------------
+ */
 
 /**
  * Fetches the weights of the authenticated user
@@ -88,6 +131,7 @@ export async function fetchUserWeights(): Promise<WeightData[]> {
       });
     });
 }
+
 /**
  * Adds a new weight entry for the authenticated user
  * @param date - Date of the weight entry
@@ -96,4 +140,28 @@ export async function fetchUserWeights(): Promise<WeightData[]> {
  */
 export async function addWeight(date: Date, weight: number) {
   return pb.collection("weight_tracker").create({ date, weight, user: pb.authStore.record?.id as string });
+}
+
+/**
+ * Deletes a weight entry for the authenticated user
+ * @param weightId - ID of the weight entry to delete
+ * @returns A promise that resolves when the weight entry is deleted
+ */
+export async function deleteWeight(weightId: string) {
+  return pb.collection("weight_tracker").delete(weightId);
+}
+
+/**
+ * Updates a weight entry for the authenticated user
+ * @param weightId - ID of the weight entry to update
+ * @param date - New date for the weight entry
+ * @param weight - New weight value
+ * @returns A promise that resolves to the updated weight entry
+ */
+export async function updateWeight(weightId: string, date: Date, weight: number) {
+  return pb.collection("weight_tracker").update(weightId, {
+    date,
+    weight,
+    user: pb.authStore.record?.id as string
+  });
 }

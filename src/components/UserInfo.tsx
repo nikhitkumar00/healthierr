@@ -1,24 +1,17 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { use } from "react";
+import { NavLink, useNavigate } from "react-router";
 
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
 import { SidebarMenuButton } from "./ui/sidebar";
 import { LogOutIcon } from "lucide-react";
 
-import { logout, pb } from "@/database/db";
-import { User } from "@/types/dbtypes";
+import { logout, userAvatar, userName } from "@/database/db";
 
 const UserInfo = () => {
-  const userData = pb.authStore.record as User;
+  const user = use(userName);
+  const avatarURL = use(userAvatar);
   const navigate = useNavigate();
-  const [avatarURL, setAvatarURL] = useState<string>("");
-
-  useEffect(() => {
-    if (userData.avatar) {
-      setAvatarURL(pb.files.getURL(userData, userData.avatar));
-    }
-  }, [userData]);
 
   const handleLogout = () => {
     logout();
@@ -27,16 +20,16 @@ const UserInfo = () => {
 
   return (
     <SidebarMenuButton size={"lg"} className="flex items-center justify-between" asChild>
-      <div>
+      <NavLink to={"/profile"}>
         <Avatar>
-          <AvatarImage src={avatarURL || ""} alt={userData.name || "User Avatar"} className="size-8" />
-          <AvatarFallback>{userData.name.charAt(0).toUpperCase()}</AvatarFallback>
+          <AvatarImage src={avatarURL || ""} alt={user || "User Avatar"} className="size-8" />
+          <AvatarFallback>{user.charAt(0).toUpperCase()}</AvatarFallback>
         </Avatar>
-        <span className="ml-2 text-sm">{userData.name}</span>
+        <span className="ml-2 text-sm">{user}</span>
         <Button size="icon" variant="outline" onClick={handleLogout}>
           <LogOutIcon />
         </Button>
-      </div>
+      </NavLink>
     </SidebarMenuButton>
   );
 };

@@ -1,7 +1,7 @@
-// WeightsContext.tsx
-import React, { createContext, useState, useEffect, useContext } from "react";
-import { fetchUserWeights } from "@/database/db";
+import { createContext, useState, useEffect, useContext } from "react";
+import { fetchUserWeights, pb } from "@/database/db";
 import { WeightData } from "@/types/dbtypes";
+import { redirect } from "react-router";
 
 interface WeightsContextType {
   weights: WeightData[];
@@ -12,12 +12,34 @@ interface WeightsContextType {
 
 const WeightsContext = createContext<WeightsContextType | undefined>(undefined);
 
-export const WeightsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const WeightsProvider = ({ children }: { children: React.ReactNode }) => {
   const [weights, setWeights] = useState<WeightData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
 
-  const fetchWeights = async () => {
+  useEffect(() => {
+    if (!pb.authStore.isValid) {
+      redirect("/login");
+      return;
+    }
+
+    const fetchWeights = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchUserWeights();
+        setWeights(data);
+      } catch (err: any) {
+        setError(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchWeights();
+  }, []);
+
+  const refreshWeights = async () => {
     setLoading(true);
     setError(null);
     try {
@@ -30,19 +52,7 @@ export const WeightsProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  useEffect(() => {
-    fetchWeights();
-  }, []);
-
-  const refreshWeights = async () => {
-    await fetchWeights();
-  };
-
-  return (
-    <WeightsContext.Provider value={{ weights, loading, error, refreshWeights }}>
-      {children}
-    </WeightsContext.Provider>
-  );
+  return <WeightsContext.Provider value={{ weights, loading, error, refreshWeights }}>{children}</WeightsContext.Provider>;
 };
 
 export const useWeightsContext = (): WeightsContextType => {

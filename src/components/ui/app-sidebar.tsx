@@ -77,7 +77,7 @@ export function AppSidebar() {
                   {menu.items.map((item) => (
                     <SidebarMenuSubItem key={item.title}>
                       <SidebarMenuSubButton asChild isActive={location.pathname === item.url} onClick={() => sidebar.setOpenMobile(false)}>
-                        <NavLink to={item.url} className="flex items-center gap-2 p-2">
+                        <NavLink to={item.url} className="flex items-center gap-2 p-4">
                           <item.icon className="w-4 h-4" />
                           <span>{item.title}</span>
                         </NavLink>

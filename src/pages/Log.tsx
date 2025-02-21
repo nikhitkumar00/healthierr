@@ -5,7 +5,7 @@ import { ChevronsDown, ChevronsUp } from "lucide-react";
 const Log = () => {
   const { weights, loading, error } = useWeightsContext();
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <div className="h-full flex justify-center items-center animate-pulse">Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;
 
   return (

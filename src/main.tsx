@@ -1,11 +1,11 @@
-import { StrictMode, lazy, Suspense } from "react";
+import { StrictMode, lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "./components/ui/theme-provider.tsx";
-import AuthRoute from "./components/AuthRoute.tsx";
 import "./index.css";
 import { Toaster } from "./components/ui/sonner.tsx";
 import { WeightsProvider } from "./context/WeightsContext.tsx";
+import LazyWrapper from "./components/Loaders/LazyWrapper.tsx";
 
 // Lazy-loaded components
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
@@ -14,9 +14,6 @@ const Login = lazy(() => import("./pages/Login.tsx"));
 const Signup = lazy(() => import("./components/Signup.tsx"));
 const Log = lazy(() => import("./pages/Log.tsx"));
 const Add = lazy(() => import("./pages/Add.tsx"));
-
-// Suspense wrapper to avoid repeating fallback
-const LazyWrapper = ({ children }: { children: React.ReactNode }) => <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -28,11 +25,9 @@ createRoot(document.getElementById("root")!).render(
             <Route
               path="/"
               element={
-                <AuthRoute>
                   <LazyWrapper>
                     <SidebarLayout />
                   </LazyWrapper>
-                </AuthRoute>
               }
             >
               <Route
