@@ -53,52 +53,23 @@ export function logout(): void {
  */
 
 /**
- * Fetches the authenticated user's data from the database
- * @returns A promise that resolves to the user record
+ * Fetches and transforms the authenticated user's data from the database
+ * @returns A promise that resolves to an object containing all user data
  */
-export const user = pb.collection("users").getOne(pb.authStore.record?.id as string);
-
-/**
- * Extracts the user's name from the user record
- * @returns A promise that resolves to the user's name
- */
-export const userName = user.then((user) => user.name);
-
-/**
- * Extracts the user's height from the user record
- * @returns A promise that resolves to the user's height
- */
-export const userHeight = user.then((user) => user.height);
-
-/**
- * Extracts the user's age from the user record
- * @returns A promise that resolves to the user's age
- */
-export const userAge = user.then((user) => user.age);
-
-/**
- * Extracts the user's gender from the user record
- * @returns A promise that resolves to the user's gender
- */
-export const userGender = user.then((user) => user.gender);
-
-/**
- * Extracts the user's target weight from the user record
- * @returns A promise that resolves to the user's target weight
- */
-export const userTarget = user.then((user) => user.target);
-
-/**
- * Extracts the user's friends list from the user record
- * @returns A promise that resolves to the user's friends array
- */
-export const userFriends = user.then((user) => user.friends);
-
-/**
- * Extracts the user's avatar URL from the user record
- * @returns A promise that resolves to the user's avatar URL or null if no avatar is set
- */
-export const userAvatar = user.then((user) => (user.avatar ? pb.files.getURL(user, user.avatar) : null));
+export const user = pb
+  .collection("users")
+  .getOne(pb.authStore.record?.id as string)
+  .then((user) => ({
+    record: user,
+    name: user.name,
+    email: user.email,
+    height: user.height,
+    age: user.age,
+    gender: user.gender,
+    target: user.target,
+    friends: user.friends,
+    avatar: user.avatar ? pb.files.getURL(user, user.avatar) : null,
+  }));
 
 /**
  * ------------------------- CRUD OPERATIONS -------------------------
@@ -113,7 +84,7 @@ export async function fetchUserWeights(): Promise<WeightData[]> {
     .collection("weight_tracker")
     .getFullList<Weight>({ sort: "-date" })
     .then(async (weights) => {
-      const _userHeight = parseFloat(await userHeight) / 100;
+      const _userHeight = parseFloat((await user).height) / 100;
 
       return weights.map((entry, index, arr) => {
         const weightNumber = parseFloat(entry.weight);
@@ -162,6 +133,6 @@ export async function updateWeight(weightId: string, date: Date, weight: number)
   return pb.collection("weight_tracker").update(weightId, {
     date,
     weight,
-    user: pb.authStore.record?.id as string
+    user: pb.authStore.record?.id as string,
   });
 }

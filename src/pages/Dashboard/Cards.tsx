@@ -3,9 +3,8 @@ import { cn } from "@/lib/utils";
 import { useWeightsContext } from "@/context/WeightsContext";
 
 const Cards = () => {
-  const { weights, loading, error } = useWeightsContext();
+  const { weights, error } = useWeightsContext();
 
-  if (loading) return <div className="h-full flex justify-center items-center animate-pulse">Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;
   if (!weights.length) return <div>No weight data available</div>;
 
@@ -21,14 +20,14 @@ const Cards = () => {
     },
     {
       title: "Current BMI",
-      value: `${currentBMI}`,
+      value: `${currentBMI} kg/m2`,
     },
     {
       title: "Total Days Tracked",
       value: `${totalDays}`,
     },
     {
-      title: "Weight Change",
+      title: "Change in Weight",
       value: `${Number(weightChange) >= 0 ? "+" : ""}${weightChange} kg`,
       valueClassName: Number(weightChange) <= 0 ? "text-green-500" : "text-red-500",
     },

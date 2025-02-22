@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useWeightsContext } from "@/context/WeightsContext";
 
 const LOGIN_URL = "/";
 const FORGOT_PASSWORD_URL = "/forgot-password";
@@ -12,6 +13,7 @@ const SIGNUP_URL = "/signup";
 
 export default function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
   const navigate = useNavigate();
+  const { refreshWeights } = useWeightsContext();
 
   // Login action handling
   const loginAction = async (_prevState: any, formData: FormData) => {
@@ -23,6 +25,7 @@ export default function LoginForm({ className, ...props }: React.ComponentPropsW
       return { success: false, error: "Invalid email or password" };
     }
     navigate(LOGIN_URL);
+    refreshWeights();
     return { success: true };
   };
 

@@ -1,3 +1,5 @@
+import { RecordModel } from "pocketbase";
+
 export type Weight = {
   collectionId: string;
   collectionName: string;
@@ -18,15 +20,12 @@ export type WeightData = {
 };
 
 export type User = {
-  id: string;
-  collectionId: string;
-  collectionName: string;
-  created: string;
-  updated: string;
-  email: string;
-  emailVisibility: boolean;
-  verified: boolean;
-  name: string;
-  avatar?: string;
-  height: string;
+  record: RecordModel;
+  name: any;
+  height: any;
+  age: any;
+  gender: any;
+  target: any;
+  friends: any;
+  avatar: string | null;
 };

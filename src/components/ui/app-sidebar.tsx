@@ -32,7 +32,7 @@ export function AppSidebar() {
       title: "Social",
       items: [
         { title: "Add Friends", url: "/friends/add", icon: UserPlus },
-        { title: "Friends Details", url: "/friends/details", icon: Users },
+        { title: "Friends Details", url: "/friends", icon: Users },
       ],
     },
     {

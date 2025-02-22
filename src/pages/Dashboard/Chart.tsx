@@ -1,7 +1,8 @@
 import * as React from "react";
+import { TrendingUp, TrendingDown } from "lucide-react";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useWeightsContext } from "@/context/WeightsContext";
 
@@ -13,65 +14,32 @@ const chartConfig = {
     label: "Weight (kg)",
     color: "var(--chart-1)",
   },
-  bmi: {
-    label: "BMI",
-    color: "var(--chart-2)",
-  },
 } satisfies ChartConfig;
 
 export default function Component() {
-  const { weights, loading, error } = useWeightsContext();
-  const [activeMetric, setActiveMetric] = React.useState<"weight" | "bmi">("weight");
+  const { weights, error } = useWeightsContext();
 
   const stats = React.useMemo(() => {
     if (!weights.length) return null;
     const latest = weights[0];
     const first = weights[weights.length - 1];
     return {
-      weight: {
-        current: latest?.weight ?? 0,
-        change: (latest?.weight ?? 0) - (first?.weight ?? 0),
-      },
-      bmi: {
-        current: latest?.bmi ?? 0,
-        change: (latest?.bmi ?? 0) - (first?.bmi ?? 0),
-      },
+      current: latest?.weight ?? 0,
+      change: (latest?.weight ?? 0) - (first?.weight ?? 0),
     };
   }, [weights]);
 
-  if (loading) return <div className="h-full flex justify-center items-center animate-pulse">Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;
   if (!weights.length || !stats) return <div>No weight data available</div>;
 
   return (
     <Card className="flex-1 flex flex-col">
-      <CardHeader className="flex flex-col items-stretch space-y-0 border-b p-0 sm:flex-row">
-        <div className="flex flex-1 flex-col justify-center gap-1 px-6 py-5 sm:py-6">
-          <CardTitle>Health Metrics</CardTitle>
-          <CardDescription>Tracking weight and BMI over the last 30 days</CardDescription>
-        </div>
-        <div className="flex">
-          {(["weight", "bmi"] as const).map((metric) => (
-            <button
-              key={metric}
-              data-active={activeMetric === metric}
-              className="flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l data-[active=true]:bg-muted/50 sm:border-l sm:border-t-0 sm:px-8 sm:py-6"
-              onClick={() => setActiveMetric(metric)}
-            >
-              <span className="text-xs text-muted-foreground">{chartConfig[metric].label}</span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold leading-none sm:text-3xl">{stats[metric].current.toFixed(1)}</span>
-                <span className={`text-xs ${stats[metric].change <= 0 ? "text-green-500" : "text-red-500"}`}>
-                  {stats[metric].change >= 0 ? "+" : ""}
-                  {stats[metric].change.toFixed(2)}
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
+      <CardHeader>
+        <CardTitle>Weight Tracking</CardTitle>
+        <CardDescription>Your weight changes over time</CardDescription>
       </CardHeader>
-      <CardContent className="px-2 sm:p-6 flex-1 flex">
-        <ChartContainer config={chartConfig} className="aspect-auto min-h-[300px] w-full">
+      <CardContent className="flex flex-1">
+        <ChartContainer className="min-h-[150px]" config={chartConfig}>
           <LineChart
             accessibilityLayer
             data={weights.slice().reverse()}
@@ -99,29 +67,34 @@ export default function Component() {
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              domain={activeMetric === "weight" ? ["dataMin - 1", "dataMax + 1"] : ["dataMin - 0.5", "dataMax + 0.5"]}
+              domain={["dataMin - 1", "dataMax + 1"]}
               tickFormatter={(value) => value.toFixed(1)}
             />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  className="w-[180px]"
-                  nameKey="metrics"
-                  labelFormatter={(value) => {
-                    return new Date(value).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    });
-                  }}
-                  formatter={(value) => typeof value === 'number' ? value.toFixed(2) : value}
-                />
-              }
-            />
-            <Line dataKey={activeMetric} type="monotone" stroke={chartConfig[activeMetric].color} strokeWidth={2} dot={false} />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+            <Line dataKey="weight" type="monotone" stroke={chartConfig.weight.color} strokeWidth={2} dot={false} />
           </LineChart>
         </ChartContainer>
       </CardContent>
+      <CardFooter>
+        <div className="flex w-full items-start gap-2 text-sm">
+          <div className="grid gap-2">
+            <div className="flex items-center gap-2 font-medium leading-none">
+              {stats.change <= 0 ? (
+                <>
+                  Trending down by {Math.abs(stats.change).toFixed(1)} kg
+                  <TrendingDown className="h-4 w-4 text-green-500" />
+                </>
+              ) : (
+                <>
+                  Trending up by {stats.change.toFixed(1)} kg
+                  <TrendingUp className="h-4 w-4 text-red-500" />
+                </>
+              )}
+            </div>
+            <div className="flex items-center gap-2 leading-none text-muted-foreground">Current weight: {stats.current.toFixed(1)} kg</div>
+          </div>
+        </div>
+      </CardFooter>
     </Card>
   );
 }
