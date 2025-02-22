@@ -1,8 +1,7 @@
 import * as React from "react";
-import { TrendingUp, TrendingDown } from "lucide-react";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useWeightsContext } from "@/context/WeightsContext";
 
@@ -75,26 +74,6 @@ export default function Component() {
           </LineChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter>
-        <div className="flex w-full items-start gap-2 text-sm">
-          <div className="grid gap-2">
-            <div className="flex items-center gap-2 font-medium leading-none">
-              {stats.change <= 0 ? (
-                <>
-                  Trending down by {Math.abs(stats.change).toFixed(1)} kg
-                  <TrendingDown className="h-4 w-4 text-green-500" />
-                </>
-              ) : (
-                <>
-                  Trending up by {stats.change.toFixed(1)} kg
-                  <TrendingUp className="h-4 w-4 text-red-500" />
-                </>
-              )}
-            </div>
-            <div className="flex items-center gap-2 leading-none text-muted-foreground">Current weight: {stats.current.toFixed(1)} kg</div>
-          </div>
-        </div>
-      </CardFooter>
     </Card>
   );
 }
