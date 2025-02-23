@@ -38,13 +38,13 @@ export default function Component() {
         <CardDescription>Your weight changes over time</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1">
-        <ChartContainer className="min-h-[150px]" config={chartConfig}>
+        <ChartContainer className="min-h-[150px] w-full md:w-fit" config={chartConfig}>
           <LineChart
             accessibilityLayer
-            data={weights.slice().reverse()}
+            data={weights.slice().reverse().slice(0, 20)}
             margin={{
-              left: 12,
-              right: 12,
+              left: 10,
+              right: 10,
             }}
           >
             <CartesianGrid vertical={false} />
@@ -53,7 +53,7 @@ export default function Component() {
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              minTickGap={32}
+              minTickGap={10}
               tickFormatter={(value) => {
                 const date = new Date(value);
                 return date.toLocaleDateString("en-US", {
@@ -69,7 +69,7 @@ export default function Component() {
               domain={["dataMin - 1", "dataMax + 1"]}
               tickFormatter={(value) => value.toFixed(1)}
             />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+            <ChartTooltip cursor={true} content={<ChartTooltipContent />} />
             <Line dataKey="weight" type="monotone" stroke={chartConfig.weight.color} strokeWidth={2} dot={false} />
           </LineChart>
         </ChartContainer>

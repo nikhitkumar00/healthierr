@@ -1,7 +1,6 @@
-import { use } from "react";
 import { useNavigate } from "react-router";
-import { ChevronsUpDown, LogOut } from "lucide-react";
 
+import { ChevronsUpDown, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "./ui/sidebar";
 import {
@@ -12,16 +11,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-
-import { logout, user } from "@/database/db";
+import { pb } from "@/database/db";
+import { useWeightsContext } from "@/context/WeightsContext";
 
 const UserInfo = () => {
-  const userData = use(user);
   const navigate = useNavigate();
   const { isMobile } = useSidebar();
 
+  const { user } = useWeightsContext();
+
   const handleLogout = () => {
-    logout();
+    pb.authStore.clear();
     navigate("/login");
   };
 
@@ -30,16 +30,13 @@ const UserInfo = () => {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
+            <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
               <Avatar className="size-8 rounded-lg">
-                <AvatarImage src={userData.avatar || ""} alt={userData.name || "User Avatar"} />
-                <AvatarFallback className="rounded-lg">{userData.name?.charAt(0).toUpperCase()}</AvatarFallback>
+                <AvatarImage src={user.avatar ? pb.files.getURL(user, user.avatar) : ""} alt={user.name || "User Avatar"} />
+                <AvatarFallback className="rounded-lg">{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">{userData.name}</span>
+                <span className="truncate font-semibold">{user.name}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -53,12 +50,12 @@ const UserInfo = () => {
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="size-8 rounded-lg">
-                  <AvatarImage src={userData.avatar || ""} alt={userData.name || "User Avatar"} />
-                  <AvatarFallback className="rounded-lg">{userData.name?.charAt(0).toUpperCase()}</AvatarFallback>
+                  <AvatarImage src={user.avatar || ""} alt={user.name || "User Avatar"} />
+                  <AvatarFallback className="rounded-lg">{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{userData.name}</span>
-                  <span className="text-muted-foreground">{userData.email}</span>
+                  <span className="truncate font-semibold">{user.name}</span>
+                  <span className="text-muted-foreground">{user.email}</span>
                 </div>
               </div>
             </DropdownMenuLabel>
@@ -67,19 +64,19 @@ const UserInfo = () => {
               <div className="grid gap-1 text-sm">
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground">Age:</span>
-                  <span>{userData.age || 'Not set'}</span>
+                  <span>{user.age || "Not set"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground">Gender:</span>
-                  <span>{userData.gender || 'Not set'}</span>
+                  <span>{user.gender || "Not set"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground">Height:</span>
-                  <span>{userData.height ? `${userData.height} cm` : 'Not set'}</span>
+                  <span>{user.height ? `${user.height} cm` : "Not set"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground">Target Weight:</span>
-                  <span>{userData.target ? `${userData.target} kg` : 'Not set'}</span>
+                  <span>{user.target ? `${user.target} kg` : "Not set"}</span>
                 </div>
               </div>
             </div>

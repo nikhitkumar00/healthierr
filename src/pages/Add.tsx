@@ -9,7 +9,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { CalendarIcon, Minus, Plus } from "lucide-react";
-import { addWeight } from "@/database/db";
+import { pb } from "@/database/db";
 import { toast } from "sonner";
 import { useWeightsContext } from "@/context/WeightsContext";
 
@@ -31,7 +31,7 @@ export default function AddWeightForm() {
       const date = new Date(formData.get("date") as string);
       const weight = parseFloat(formData.get("weight") as string);
 
-      const res = await addWeight(date, weight);
+      const res = await pb.collection("weight_tracker").create({ date, weight, user: pb.authStore.record?.id as string });
       if (res) {
         toast.success("Weight logged successfully!");
         await refreshWeights();
@@ -83,7 +83,13 @@ export default function AddWeightForm() {
             <div className="flex flex-col gap-2">
               <Label>Weight (kg)</Label>
               <div className="flex items-center gap-2">
-                <Button className="bg-primary text-background aspect-square" type="button" size="icon" variant="outline" onClick={() => adjustWeight(-0.1)}>
+                <Button
+                  className="bg-primary text-background aspect-square"
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={() => adjustWeight(-0.1)}
+                >
                   <Minus />
                 </Button>
                 <Input
@@ -94,7 +100,13 @@ export default function AddWeightForm() {
                   onChange={(e) => setFormData({ ...formData, weight: parseFloat(e.target.value) || 0 })}
                   autoFocus
                 />
-                <Button className="bg-primary text-background aspect-square" type="button" size="icon" variant="outline" onClick={() => adjustWeight(0.1)}>
+                <Button
+                  className="bg-primary text-background aspect-square"
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={() => adjustWeight(0.1)}
+                >
                   <Plus />
                 </Button>
               </div>

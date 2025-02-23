@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
-import { signup } from "@/database/db";
+import { pb } from "@/database/db";
+import { redirect } from "react-router";
 
 const Signup = () => {
   const [email, setEmail] = useState("");
@@ -14,8 +15,19 @@ const Signup = () => {
       alert("Passwords do not match");
       return;
     }
-    // Call your signup function here
-    signup(email, password, confirmPassword);
+    // Signup function
+    pb.collection("users")
+      .create({
+        email: email,
+        password: password,
+        passwordConfirm: confirmPassword,
+      })
+      .then(() => {
+        redirect("/login");
+      })
+      .catch((err) => {
+        alert(err.message);
+      });
   };
 
   return (

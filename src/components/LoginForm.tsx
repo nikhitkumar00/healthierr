@@ -1,6 +1,6 @@
 import { useActionState } from "react";
 import { Link, useNavigate } from "react-router";
-import { login } from "@/database/db";
+import { pb } from "@/database/db";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ export default function LoginForm({ className, ...props }: React.ComponentPropsW
     const email = formData.get("email") as string;
     const password = formData.get("password") as string;
 
-    const authData = await login(email, password);
+    const authData = await pb.collection("users").authWithPassword(email, password);
     if (!authData) {
       return { success: false, error: "Invalid email or password" };
     }
