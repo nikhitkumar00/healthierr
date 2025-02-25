@@ -19,6 +19,7 @@ const UserInfo = () => {
   const { isMobile } = useSidebar();
 
   const { user } = useWeightsContext();
+  const userAvatar = user.avatar ? pb.files.getURL(user, user.avatar) : "";
 
   const handleLogout = () => {
     pb.authStore.clear();
@@ -32,7 +33,7 @@ const UserInfo = () => {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
               <Avatar className="size-8 rounded-lg">
-                <AvatarImage src={user.avatar ? pb.files.getURL(user, user.avatar) : ""} alt={user.name || "User Avatar"} />
+                <AvatarImage src={userAvatar} alt={user.name || "User Avatar"} />
                 <AvatarFallback className="rounded-lg">{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
@@ -50,7 +51,7 @@ const UserInfo = () => {
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="size-8 rounded-lg">
-                  <AvatarImage src={user.avatar || ""} alt={user.name || "User Avatar"} />
+                  <AvatarImage src={userAvatar} alt={user.name || "User Avatar"} />
                   <AvatarFallback className="rounded-lg">{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
