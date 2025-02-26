@@ -1,7 +1,7 @@
 import { createContext, useState, useEffect, useContext } from "react";
 import { pb } from "@/database/db";
 import { Weight, WeightData } from "@/types/dbtypes";
-import { Navigate } from "react-router";
+import { Navigate, redirect } from "react-router";
 import { RecordModel } from "pocketbase";
 
 interface WeightsContextType {
@@ -41,7 +41,8 @@ export const WeightsProvider = ({ children }: { children: React.ReactNode }) => 
 
   const fetchData = async () => {
     if (!pb.authStore.record?.id) {
-      return <Navigate to="/login" />;
+      redirect("/login");
+      return;
     }
     setLoading(true);
     setError(null);

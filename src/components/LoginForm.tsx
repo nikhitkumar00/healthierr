@@ -2,10 +2,6 @@ import { useActionState } from "react";
 import { Link, useNavigate } from "react-router";
 import { pb } from "@/database/db";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useWeightsContext } from "@/context/WeightsContext";
 
 const LOGIN_URL = "/";
 const FORGOT_PASSWORD_URL = "/forgot-password";
@@ -13,7 +9,6 @@ const SIGNUP_URL = "/signup";
 
 export default function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
   const navigate = useNavigate();
-  const { refreshWeights } = useWeightsContext();
 
   // Login action handling
   const loginAction = async (_prevState: any, formData: FormData) => {
@@ -25,53 +20,50 @@ export default function LoginForm({ className, ...props }: React.ComponentPropsW
       return { success: false, error: "Invalid email or password" };
     }
     navigate(LOGIN_URL);
-    refreshWeights();
     return { success: true };
   };
 
   const [state, formAction, isPending] = useActionState(loginAction, { success: false, error: "" });
 
   return (
-    <form action={formAction} className={cn("flex flex-col gap-6", className)} {...props}>
-      {/* Header Section */}
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-2xl font-bold">Login to your account</h1>
-        <p className="text-sm text-muted-foreground">Enter your email below to login to your account</p>
-      </div>
+    <form action={formAction} className={cn("w-full", className)} {...props}>
+      <fieldset className="fieldset w-xs bg-base-200 border border-base-300 p-4 rounded-box">
+        <legend className="fieldset-legend text-lg font-medium">Login</legend>
 
-      {/* Form Fields */}
-      <div className="grid gap-6">
-        <div className="grid gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input name="email" type="email" placeholder="m@example.com" required />
-        </div>
+        <div className="space-y-4">
+          <div>
+            <label className="fieldset-label block mb-1" htmlFor="email">
+              Email
+            </label>
+            <input name="email" type="email" placeholder="m@example.com" className="input w-full" required />
+          </div>
 
-        <div className="grid gap-2">
-          <div className="flex items-center">
-            <Label htmlFor="password">Password</Label>
-            <Link to={FORGOT_PASSWORD_URL} className="ml-auto text-sm underline-offset-4 hover:underline">
-              Forgot your password?
+          <div>
+            <div className="flex justify-between items-center mb-1">
+              <label className="fieldset-label" htmlFor="password">
+                Password
+              </label>
+              <Link to={FORGOT_PASSWORD_URL} className="text-sm link link-hover">
+                Forgot password?
+              </Link>
+            </div>
+            <input name="password" type="password" placeholder="Password" className="input w-full" required />
+          </div>
+
+          {state.error && <div className="text-error text-sm">{state.error}</div>}
+
+          <button type="submit" className="btn btn-neutral w-full" disabled={isPending}>
+            {isPending ? "Logging in..." : "Login"}
+          </button>
+
+          <div className="text-center text-sm">
+            Don't have an account?{" "}
+            <Link to={SIGNUP_URL} className="link link-hover">
+              Sign up
             </Link>
           </div>
-          <Input name="password" type="password" required />
         </div>
-
-        {/* Error Message */}
-        {state.error && <p className="text-sm text-red-500">{state.error}</p>}
-
-        {/* Submit Button */}
-        <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? "Logging in..." : "Login"}
-        </Button>
-      </div>
-
-      {/* Signup Link */}
-      <div className="text-center text-sm">
-        Don't have an account?{" "}
-        <Link to={SIGNUP_URL} className="underline underline-offset-4">
-          Sign up
-        </Link>
-      </div>
+      </fieldset>
     </form>
   );
 }

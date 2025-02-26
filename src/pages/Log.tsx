@@ -9,26 +9,30 @@ const Log = () => {
   if (error) return <div>Error: {error.message}</div>;
 
   return (
-    <div className="overflow-auto h-[calc(100svh-70px)]">
-      <ul>
-        <li className="sticky top-0 bg-secondary flex justify-between items-stretch *:flex *:justify-center *:items-center *:flex-1 font-medium border h-12 my-1 rounded">
-          <div>Date</div>
-          <div>Weight</div>
-          <div>BMI</div>
-          <div>Change</div>
-        </li>
-        {weights.map((weight) => (
-          <li key={weight.id} className="flex justify-between items-stretch *:flex *:justify-center *:items-center *:flex-1 border h-12 my-1 rounded">
-            <div className="bg-secondary rounded font-medium">{formatDate(weight.date)}</div>
-            <div>{weight.weight} kg</div>
-            <div>{weight.bmi}</div>
-            <div className={cn(weight.change && weight.change > 0 ? "text-red-500" : "text-green-500")}>
-              {weight.change} kg
-              {weight.change && weight.change < 0 ? <ChevronsDown /> : <ChevronsUp />}
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div className="h-full overflow-auto">
+      <table className="table">
+        <thead>
+          <tr className="bg-base-200 sticky top-0">
+            <th>Date</th>
+            <th>Weight</th>
+            <th>BMI</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {weights.map((weight) => (
+            <tr key={weight.id} className="hover:bg-base-300">
+              <td className="font-medium">{formatDate(weight.date)}</td>
+              <td>{weight.weight} kg</td>
+              <td>{weight.bmi}</td>
+              <td className={cn("flex gap-1", weight.change && weight.change > 0 ? "text-red-500" : "text-green-500")}>
+                {weight.change} kg
+                {weight.change && weight.change < 0 ? <ChevronsDown /> : <ChevronsUp />}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };
