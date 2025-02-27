@@ -1,30 +1,54 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { pb } from "@/database/db";
 import { useWeightsContext } from "@/context/WeightsContext";
-import { redirect } from "react-router";
+import { useNavigate } from "react-router";
 
 export default function AddWeightForm() {
+  const navigate = useNavigate();
   const { weights, refreshWeights } = useWeightsContext();
-  const initialWeight = weights.length > 0 ? weights[0].weight : 0;
-  const [formData, setFormData] = useState({ date: new Date(), weight: initialWeight });
+  const [formData, setFormData] = useState({ date: new Date(), weight: 0 });
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (weights?.[0]?.weight) {
+      setFormData((prev) => ({ ...prev, weight: weights[0].weight }));
+    }
+  }, [weights]);
+
   const submitAction = async (_prevState: any, formData: FormData) => {
+    if (!pb.authStore.record) {
+      setError("User not authenticated");
+      return { success: false, message: "User not authenticated" };
+    }
+
     try {
-      const date = new Date(formData.get("date") as string);
+      const date = new Date(formData.get("date") as string).toISOString();
       const weight = parseFloat(formData.get("weight") as string);
 
-      const res = await pb.collection("weight_tracker").create({ date, weight, user: pb.authStore.record?.id as string });
+      if (isNaN(weight) || weight <= 0) {
+        setError("Please enter a valid weight");
+        return { success: false, message: "Invalid weight value" };
+      }
+
+      const res = await pb.collection("weight_tracker").create({
+        date,
+        weight,
+        user: pb.authStore.record.id,
+      });
+
       if (res) {
         await refreshWeights();
-        redirect("/log");
+        navigate("/log");
         return { success: true, message: "Weight logged successfully" };
       }
-    } catch {
-      setError("Failed to log weight. Try again later.");
-      return { success: false, message: "Failed to log weight. Try again later." };
+
+      throw new Error("Failed to create weight entry");
+    } catch (err) {
+      const errorMessage = "Failed to log weight. Try again later." + (err as Error).message;
+      setError(errorMessage);
+      return { success: false, message: errorMessage };
     }
   };
 
@@ -44,17 +68,16 @@ export default function AddWeightForm() {
         {error && <p className="text-sm text-error text-center mb-4">{error}</p>}
         <form action={formAction} className="space-y-4">
           {/* Date Picker */}
-          <label className="label"></label>
-          <span className="label-text">Date</span>
+          <label className="label">Date</label>
           <input
             type="date"
             className="input input-bordered w-full"
             value={formData.date.toISOString().split("T")[0]}
             onChange={(e) => setFormData({ ...formData, date: new Date(e.target.value) })}
           />
+          <input type="hidden" name="date" value={formData.date.toISOString()} />
           {/* Weight Input */}
-          <label className="label"></label>
-          <span className="label-text">Weight (kg)</span>
+          <label className="label">Weight (kg)</label>
           <div className="flex items-center gap-2">
             <button className="btn btn-outline btn-square" type="button" onClick={() => adjustWeight(-0.1)}>
               <Minus />

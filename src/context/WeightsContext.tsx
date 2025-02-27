@@ -1,13 +1,12 @@
 import { createContext, useState, useEffect, useContext } from "react";
 import { pb } from "@/database/db";
 import { Weight, WeightData } from "@/types/dbtypes";
-import { Navigate, redirect } from "react-router";
+import { Navigate } from "react-router";
 import { RecordModel } from "pocketbase";
 
 interface WeightsContextType {
   weights: WeightData[];
   user: RecordModel;
-  loading: boolean;
   error: Error | null;
   refreshWeights: () => Promise<void>;
 }
@@ -21,7 +20,7 @@ const processWeightData = (weights: Weight[], userHeight: number): WeightData[] 
     const weightNumber = parseFloat(entry.weight);
     const bmi = weightNumber / (_userHeight * _userHeight);
     const nextWeight = index < arr.length - 1 ? parseFloat(arr[index + 1].weight) : null;
-    const change = nextWeight !== null ? weightNumber - nextWeight : null;
+    const change = nextWeight !== null ? weightNumber - nextWeight : 0;
 
     return {
       id: entry.id,
@@ -36,19 +35,17 @@ const processWeightData = (weights: Weight[], userHeight: number): WeightData[] 
 export const WeightsProvider = ({ children }: { children: React.ReactNode }) => {
   const [weights, setWeights] = useState<WeightData[]>([]);
   const [user, setUser] = useState<RecordModel | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
 
   const fetchData = async () => {
     if (!pb.authStore.record?.id) {
-      redirect("/login");
       return;
     }
-    setLoading(true);
     setError(null);
     try {
       const userData = await pb.collection("users").getOne(pb.authStore.record.id);
-      setUser(userData);
+      const avatarURL = userData.avatar ? pb.files.getURL(userData, userData.avatar) : null;
+      setUser({ ...userData, avatarURL });
       const rawWeights = await pb.collection("weight_tracker").getFullList<Weight>({
         sort: "-date",
         filter: `user = "${pb.authStore.record?.id}"`,
@@ -57,17 +54,13 @@ export const WeightsProvider = ({ children }: { children: React.ReactNode }) => 
       setWeights(processedWeights);
     } catch (err: any) {
       setError(err);
-    } finally {
-      setLoading(false);
     }
   };
 
   const refreshWeights = async () => {
+    if (!pb.authStore.record?.id) return;
     if (!user?.height) return;
 
-    // TODO: add dialog to input user height
-
-    setLoading(true);
     setError(null);
     try {
       const rawWeights = await pb.collection("weight_tracker").getFullList<Weight>({
@@ -78,8 +71,6 @@ export const WeightsProvider = ({ children }: { children: React.ReactNode }) => 
       setWeights(processedWeights);
     } catch (err: any) {
       setError(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -92,15 +83,11 @@ export const WeightsProvider = ({ children }: { children: React.ReactNode }) => 
     };
   }, []);
 
-  if (!pb.authStore.record?.id) {
-    return <Navigate to="/login" />;
-  }
+  if (!pb.authStore.record?.id) return <Navigate to="/login" />;
 
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
-  return <WeightsContext.Provider value={{ weights, user, loading, error, refreshWeights }}>{children}</WeightsContext.Provider>;
+  return <WeightsContext.Provider value={{ weights, user, error, refreshWeights }}>{children}</WeightsContext.Provider>;
 };
 
 export const useWeightsContext = (): WeightsContextType => {

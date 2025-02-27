@@ -5,10 +5,10 @@ import { Outlet } from "react-router";
 
 const SidebarLayout = () => {
   return (
-    <main className="h-svh scrollbar-hide">
+    <main className="h-dvh scrollbar-hide">
       <WeightsProvider>
         <Header />
-        <div className="h-[calc(100svh-128px)]">
+        <div className="h-[calc(100dvh-128px)]">
           <Outlet />
         </div>
         <Dock />

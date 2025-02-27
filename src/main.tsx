@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import LazyWrapper from "./components/Loaders/LazyWrapper.tsx";
+import Profile from "./pages/Profile.tsx";
 
 // Lazy-loaded components
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard.tsx"));
@@ -45,6 +46,14 @@ createRoot(document.getElementById("root")!).render(
             element={
               <LazyWrapper>
                 <Add />
+              </LazyWrapper>
+            }
+          />
+          <Route
+            path="profile"
+            element={
+              <LazyWrapper>
+                <Profile />
               </LazyWrapper>
             }
           />
