@@ -81,7 +81,7 @@ const Profile = () => {
   };
 
   return (
-    <div className="flex justify-center items-center h-full bg-base-200 p-4">
+    <div className="flex justify-center items-center bg-base-200 p-5">
       <div className="card w-full max-w-2xl bg-base-100 shadow-xl">
         <div className="card-body">
           <div className="flex justify-between items-center">

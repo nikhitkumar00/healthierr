@@ -73,7 +73,7 @@ export default function AddWeightForm() {
   };
 
   return (
-    <div className="flex justify-center items-center h-full">
+    <div className="flex justify-center items-center p-5">
       <fieldset className="fieldset w-96 bg-base-200 border border-base-300 p-4 rounded-box">
         <legend className="text-xl font-semibold">Log Your Weight</legend>
         {error && <p className="text-sm text-error text-center mb-4">{error}</p>}
@@ -100,7 +100,6 @@ export default function AddWeightForm() {
               value={formData.weight}
               onChange={(e) => setFormData({ ...formData, weight: parseFloat(e.target.value) || 0 })}
               className="input input-bordered w-full"
-              autoFocus
             />
             <button className="btn btn-outline btn-square" type="button" onClick={() => adjustWeight(0.1)}>
               <Plus />

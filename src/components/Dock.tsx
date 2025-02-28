@@ -1,9 +1,9 @@
-import { History, Home, Plus, User2 } from "lucide-react";
+import { History, Home, Plus } from "lucide-react";
 import { NavLink } from "react-router";
 
 const Dock = () => {
   return (
-    <div className="dock">
+    <div className="dock dock-xs">
       <NavLink to="/log" className={({ isActive }) => (isActive ? "dock-active" : "")}>
         <History />
         <span className="dock-label">Log</span>
@@ -15,10 +15,6 @@ const Dock = () => {
       <NavLink to="/add" className={({ isActive }) => (isActive ? "dock-active" : "")}>
         <Plus />
         <span className="dock-label">Add</span>
-      </NavLink>
-      <NavLink to="/social" className={({ isActive }) => (isActive ? "dock-active" : "")}>
-        <User2 />
-        <span className="dock-label">Social</span>
       </NavLink>
     </div>
   );
