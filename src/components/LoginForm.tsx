@@ -2,28 +2,35 @@ import { useActionState } from "react";
 import { Link, useNavigate } from "react-router";
 import { pb } from "@/database/db";
 import { cn } from "@/lib/utils";
-
-const LOGIN_URL = "/";
-const FORGOT_PASSWORD_URL = "/forgot-password";
-const SIGNUP_URL = "/signup";
+import { toast } from "sonner";
 
 export default function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
   const navigate = useNavigate();
 
-  // Login action handling
   const loginAction = async (_prevState: any, formData: FormData) => {
     const email = formData.get("email") as string;
     const password = formData.get("password") as string;
 
-    const authData = await pb.collection("users").authWithPassword(email, password);
-    if (!authData) {
-      return { success: false, error: "Invalid email or password" };
+    try {
+      toast.promise(
+        async () => {
+          const authData = await pb.collection("users").authWithPassword(email, password);
+          if (!authData) throw new Error("Authentication failed");
+          navigate("/");
+        },
+        {
+          loading: "Logging in...",
+          success: "Login successful!",
+          error: "Invalid email or password",
+        }
+      );
+      return { success: true };
+    } catch {
+      return { success: false };
     }
-    navigate(LOGIN_URL);
-    return { success: true };
   };
 
-  const [state, formAction, isPending] = useActionState(loginAction, { success: false, error: "" });
+  const [, formAction, isPending] = useActionState(loginAction, { success: false });
 
   return (
     <form action={formAction} className={cn("w-full", className)} {...props}>
@@ -43,14 +50,12 @@ export default function LoginForm({ className, ...props }: React.ComponentPropsW
               <label className="fieldset-label" htmlFor="password">
                 Password
               </label>
-              <Link to={FORGOT_PASSWORD_URL} className="text-sm link link-hover">
+              <Link to={"/forgot-password"} className="text-sm link link-hover">
                 Forgot password?
               </Link>
             </div>
             <input name="password" type="password" placeholder="Password" className="input w-full" required />
           </div>
-
-          {state.error && <div className="text-error text-sm">{state.error}</div>}
 
           <button type="submit" className="btn btn-neutral w-full" disabled={isPending}>
             {isPending ? "Logging in..." : "Login"}
@@ -58,7 +63,7 @@ export default function LoginForm({ className, ...props }: React.ComponentPropsW
 
           <div className="text-center text-sm">
             Don't have an account?{" "}
-            <Link to={SIGNUP_URL} className="link link-hover">
+            <Link to={"/signup"} className="link link-hover">
               Sign up
             </Link>
           </div>

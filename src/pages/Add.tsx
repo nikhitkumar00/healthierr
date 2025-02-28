@@ -4,6 +4,7 @@ import { Minus, Plus } from "lucide-react";
 import { pb } from "@/database/db";
 import { useWeightsContext } from "@/context/WeightsContext";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 export default function AddWeightForm() {
   const navigate = useNavigate();
@@ -32,19 +33,29 @@ export default function AddWeightForm() {
         return { success: false, message: "Invalid weight value" };
       }
 
-      const res = await pb.collection("weight_tracker").create({
-        date,
-        weight,
-        user: pb.authStore.record.id,
-      });
+      toast.promise(
+        async () => {
+          const res = await pb.collection("weight_tracker").create({
+            date,
+            weight,
+            user: pb.authStore.record!.id,
+          });
 
-      if (res) {
-        await refreshWeights();
-        navigate("/log");
-        return { success: true, message: "Weight logged successfully" };
-      }
+          if (res) {
+            await refreshWeights();
+            navigate("/log");
+          } else {
+            throw new Error("Failed to create weight entry");
+          }
+        },
+        {
+          loading: "Logging weight...",
+          success: "Weight logged successfully",
+          error: "Failed to log weight",
+        }
+      );
 
-      throw new Error("Failed to create weight entry");
+      return { success: true, message: "Weight logged successfully" };
     } catch (err) {
       const errorMessage = "Failed to log weight. Try again later." + (err as Error).message;
       setError(errorMessage);
