@@ -82,7 +82,7 @@ export default function AddWeightForm() {
           <label className="label">Date</label>
           <input
             type="date"
-            className="input input-bordered w-full"
+            className="input w-full"
             value={formData.date.toISOString().split("T")[0]}
             onChange={(e) => setFormData({ ...formData, date: new Date(e.target.value) })}
           />
@@ -99,7 +99,7 @@ export default function AddWeightForm() {
               step="0.1"
               value={formData.weight}
               onChange={(e) => setFormData({ ...formData, weight: parseFloat(e.target.value) || 0 })}
-              className="input input-bordered w-full"
+              className="input w-full"
             />
             <button className="btn btn-outline btn-square" type="button" onClick={() => adjustWeight(0.1)}>
               <Plus />

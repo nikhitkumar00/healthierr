@@ -1,6 +1,5 @@
 import { Suspense, lazy } from "react";
-import Chart from "./Chart";
-
+const Chart = lazy(() => import("./Chart"));
 const Cards = lazy(() => import("./Cards"));
 
 function Dashboard() {

@@ -49,7 +49,7 @@ const Cards = () => {
   return (
     <div className="stats stats-vertical md:stats-horizontal shadow">
       {cardData.map((card, index) => (
-        <div key={index} className="stat place-items-center">
+        <div key={index} className="stat">
           <div className="stat-title">{card.title}</div>
           <div className={cn("stat-value", card.valueClassName)}>{card.value}</div>
           {card.description && <div className="stat-desc">{card.description}</div>}
