@@ -11,6 +11,7 @@ const SidebarLayout = () => {
         <section className="flex-1 h-1 overflow-auto">
           <Outlet />
         </section>
+        <div className="h-12" />
         <Dock />
       </WeightsProvider>
     </main>
