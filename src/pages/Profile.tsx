@@ -11,6 +11,7 @@ interface ProfileFormData {
   height: string;
   age: string;
   gender: string;
+  target?: string;
   avatar?: File;
 }
 
@@ -24,6 +25,7 @@ const Profile = () => {
     height: user.height || "",
     age: user.age || "",
     gender: user.gender || "",
+    target: user.target || "",
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -180,6 +182,23 @@ const Profile = () => {
               </label>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label>
+                <div className="label">
+                  <span className="label-text">Target Weight (kg)</span>
+                </div>
+                <input
+                  type="number"
+                  name="target"
+                  value={isEditing ? formData.target : user.target || ""}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  className="input input-bordered w-full"
+                  placeholder="Your target weight"
+                  step="0.1"
+                />
+              </label>
+            </div>
             <div className="flex gap-4">
               <button
                 type="button"
