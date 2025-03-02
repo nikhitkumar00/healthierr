@@ -1,0 +1,1 @@
+[![Netlify Status](https://api.netlify.com/api/v1/badges/a730a545-ae72-45d2-8011-e09c6f48d94b/deploy-status)](https://app.netlify.com/sites/healthierr/deploys)

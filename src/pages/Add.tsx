@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { pb } from "@/database/db";
-import { useWeightsContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/WeightsContext";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 export default function AddWeightForm() {
   const navigate = useNavigate();
-  const { weights, refreshWeights } = useWeightsContext();
+  const { weights, refreshWeights } = useDataContext();
   const [formData, setFormData] = useState({ date: new Date(), weight: 0 });
   const [error, setError] = useState<string | null>(null);
 

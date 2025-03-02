@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
-import { useWeightsContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/WeightsContext";
 
 const Cards = () => {
-  const { weights, user, error } = useWeightsContext();
+  const { weights, user, error } = useDataContext();
 
   if (error) return <div>Error: {error.message}</div>;
   if (!weights.length) return <div>No weight data available</div>;

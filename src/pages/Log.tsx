@@ -1,9 +1,9 @@
-import { useWeightsContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/WeightsContext";
 import { cn } from "@/lib/utils";
 import { ChevronsDown, ChevronsUp, Minus } from "lucide-react";
 
 const Log = () => {
-  const { weights, error } = useWeightsContext();
+  const { weights, error } = useDataContext();
 
   if (error) return <div>Error: {error.message}</div>;
 

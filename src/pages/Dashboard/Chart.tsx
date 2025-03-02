@@ -1,9 +1,9 @@
-import { useWeightsContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/WeightsContext";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useState } from "react";
 
 const Chart = () => {
-  const { weights, user, error } = useWeightsContext();
+  const { weights, user, error } = useDataContext();
   const [opacity, setOpacity] = useState(1);
 
   if (error) return <div className="text-error p-4 rounded-lg bg-error/10">Error: {error.message}</div>;

@@ -57,7 +57,7 @@ export default function LoginForm({ className, ...props }: React.ComponentPropsW
             <input name="password" type="password" placeholder="Password" className="input w-full" required />
           </div>
 
-          <button type="submit" className="btn btn-neutral w-full" disabled={isPending}>
+          <button type="submit" className="btn btn-primary w-full" disabled={isPending}>
             {isPending ? "Logging in..." : "Login"}
           </button>
 

@@ -1,10 +1,12 @@
 import { pb } from "@/database/db";
 import { useNavigate } from "react-router";
-import { useWeightsContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/WeightsContext";
 import { useState, useRef } from "react";
 import { useActionState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { lazy, Suspense } from "react";
+const ThemeSelector = lazy(() => import("@/components/ThemeSelector"));
 
 interface ProfileFormData {
   name: string;
@@ -16,7 +18,7 @@ interface ProfileFormData {
 }
 
 const Profile = () => {
-  const { user } = useWeightsContext();
+  const { user } = useDataContext();
   const navigate = useNavigate();
   const [tempAvatarURL, setTempAvatarURL] = useState<string | null>(null);
   const [formData, setFormData] = useState<ProfileFormData>({
@@ -49,6 +51,7 @@ const Profile = () => {
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
   };
+
   const updateProfileAction = async (_prevState: any, formData: FormData) => {
     if (!formData.get("name") || !formData.get("height") || !formData.get("age") || !formData.get("gender")) {
       toast.error("Please fill in all required fields");
@@ -96,21 +99,20 @@ const Profile = () => {
   };
 
   return (
-    <div className="bg-base-200 p-4">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-xl font-semibold mb-2">Profile</h1>
+    <div className="min-h-screen bg-base-200 p-6">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <h1 className="text-2xl font-bold mb-4">Profile Settings</h1>
 
-        <form action={formAction} className="bg-base-100 p-4 rounded-lg">
-          <div className="flex justify-center items-center pb-4">
+        <form action={formAction} className="bg-base-100 rounded-box shadow-lg p-6 space-y-6">
+          <div className="flex flex-col items-center gap-4">
             <div
-              className={cn("avatar", {
+              className={cn("avatar cursor-pointer transition-transform hover:scale-105", {
                 "avatar-placeholder": !user.avatarURL && !tempAvatarURL,
-                "cursor-pointer": true,
               })}
               onClick={handleAvatarClick}
             >
               <div
-                className={cn("w-20 rounded-full ring ring-base-300", {
+                className={cn("w-24 h-24 rounded-full ring ring-primary ring-offset-2 ring-offset-base-100", {
                   "bg-neutral text-neutral-content": !user.avatarURL && !tempAvatarURL,
                 })}
               >
@@ -124,401 +126,127 @@ const Profile = () => {
               </div>
               <input type="file" ref={fileInputRef} onChange={handleChange} accept="image/*" className="hidden" name="avatar" />
             </div>
+            <p className="text-sm text-base-content/70">Click to change avatar</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-            <label className="input">
-              <span className="label">Name</span>
-              <input type="text" name="name" value={formData.name} onChange={handleChange} className="w-full" placeholder="Your name" />
-            </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text font-medium">Name</span>
+                <span className="label-text-alt text-error">*</span>
+              </label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                className="input input-bordered w-full"
+                placeholder="Your name"
+                required
+              />
+            </div>
 
-            <label className="input">
-              <span className="label">Email</span>
-              <input type="email" value={user.email} disabled className="w-full" placeholder="your.email@example.com" />
-            </label>
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text font-medium">Email</span>
+              </label>
+              <input
+                type="email"
+                value={user.email}
+                disabled
+                className="input input-bordered w-full opacity-70"
+                placeholder="your.email@example.com"
+              />
+            </div>
 
-            <label className="input">
-              <span className="label">Height (cm)</span>
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text font-medium">Height (cm)</span>
+                <span className="label-text-alt text-error">*</span>
+              </label>
               <input
                 type="number"
                 name="height"
                 value={formData.height}
                 onChange={handleChange}
-                className="w-full"
+                className="input input-bordered w-full"
                 placeholder="Height in centimeters"
+                required
               />
-            </label>
+            </div>
 
-            <label className="input">
-              <span className="label">Age</span>
-              <input type="number" name="age" value={formData.age} onChange={handleChange} className="w-full" placeholder="Your age" />
-            </label>
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text font-medium">Age</span>
+                <span className="label-text-alt text-error">*</span>
+              </label>
+              <input
+                type="number"
+                name="age"
+                value={formData.age}
+                onChange={handleChange}
+                className="input input-bordered w-full"
+                placeholder="Your age"
+                required
+              />
+            </div>
 
-            <label className="select">
-              <span className="label">Gender</span>
-              <select name="gender" value={formData.gender} onChange={handleChange} className="w-full">
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text font-medium">Gender</span>
+                <span className="label-text-alt text-error">*</span>
+              </label>
+              <select name="gender" value={formData.gender} onChange={handleChange} className="select select-bordered w-full" required>
                 <option value="" disabled>
                   Select gender
                 </option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
               </select>
-            </label>
+            </div>
 
-            <label className="input">
-              <span className="label">Target Weight (kg)</span>
+            <div className="form-control">
+              <label className="label">
+                <span className="label-text font-medium">Target Weight (kg)</span>
+              </label>
               <input
                 type="number"
                 name="target"
                 value={formData.target}
                 onChange={handleChange}
-                className="w-full"
+                className="input input-bordered w-full"
                 placeholder="Your target weight"
-                step="1"
+                step="0.1"
               />
-            </label>
+            </div>
           </div>
 
-          <div className="flex gap-4 pt-4">
-            <button type="submit" className="btn btn-success flex-1" disabled={!hasChanges || isPending}>
-              Save Changes
+          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <button
+              type="submit"
+              className={cn("btn btn-primary", {
+                "btn-disabled": !hasChanges || isPending,
+              })}
+            >
+              {isPending ? <span className="loading loading-spinner loading-sm"></span> : "Save Changes"}
             </button>
-            <button type="button" onClick={logout} className="btn btn-error btn-outline flex-1">
+            <button type="button" onClick={logout} className="btn btn-error btn-outline">
               Log out
             </button>
           </div>
-          <div className="dropdown mb-72">
-            <div tabIndex={0} role="button" className="btn m-1">
-              Theme
-              <svg
-                width="12px"
-                height="12px"
-                className="inline-block h-2 w-2 fill-current opacity-60"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 2048 2048"
-              >
-                <path d="M1799 349l242 241-1017 1017L7 590l242-241 775 775 775-775z"></path>
-              </svg>
-            </div>
-            <ul tabIndex={0} className="dropdown-content bg-base-300 rounded-box z-1 w-52 p-2 shadow-2xl">
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Light"
-                  value="light"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Dark"
-                  value="dark"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Cupcake"
-                  value="cupcake"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Bumblebee"
-                  value="bumblebee"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Emerald"
-                  value="emerald"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Corporate"
-                  value="corporate"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Synthwave"
-                  value="synthwave"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Retro"
-                  value="retro"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Cyberpunk"
-                  value="cyberpunk"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Valentine"
-                  value="valentine"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Halloween"
-                  value="halloween"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Garden"
-                  value="garden"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Forest"
-                  value="forest"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Aqua"
-                  value="aqua"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Lofi"
-                  value="lofi"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Pastel"
-                  value="pastel"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Fantasy"
-                  value="fantasy"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Wireframe"
-                  value="wireframe"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Black"
-                  value="black"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Luxury"
-                  value="luxury"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Dracula"
-                  value="dracula"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="CMYK"
-                  value="cmyk"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Autumn"
-                  value="autumn"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Business"
-                  value="business"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Acid"
-                  value="acid"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Lemonade"
-                  value="lemonade"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Night"
-                  value="night"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Coffee"
-                  value="coffee"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Winter"
-                  value="winter"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Dim"
-                  value="dim"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Nord"
-                  value="nord"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Sunset"
-                  value="sunset"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Caramellatte"
-                  value="caramellatte"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Abyss"
-                  value="abyss"
-                />
-              </li>
-              <li>
-                <input
-                  type="radio"
-                  name="theme-dropdown"
-                  className="theme-controller btn btn-sm btn-block btn-ghost justify-start"
-                  aria-label="Silk"
-                  value="silk"
-                />
-              </li>
-            </ul>
-          </div>
         </form>
+
+        <div className="divider">Theme</div>
+
+        <Suspense
+          fallback={
+            <div className="flex justify-center">
+              <span className="loading loading-spinner loading-md"></span>
+            </div>
+          }
+        >
+          <ThemeSelector />
+        </Suspense>
       </div>
     </div>
   );

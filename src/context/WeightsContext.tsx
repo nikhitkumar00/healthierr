@@ -9,9 +9,11 @@ interface WeightsContextType {
   user: RecordModel;
   error: Error | null;
   refreshWeights: () => Promise<void>;
+  theme: string;
+  handleThemeChange: (theme: string) => void;
 }
 
-const WeightsContext = createContext<WeightsContextType | undefined>(undefined);
+const DataContext = createContext<WeightsContextType | undefined>(undefined);
 
 const processWeightData = (weights: Weight[], userHeight: number): WeightData[] => {
   const _userHeight = parseFloat(String(userHeight)) / 100;
@@ -36,6 +38,7 @@ export const WeightsProvider = ({ children }: { children: React.ReactNode }) => 
   const [weights, setWeights] = useState<WeightData[]>([]);
   const [user, setUser] = useState<RecordModel | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");
 
   const fetchData = async () => {
     if (!pb.authStore.record?.id) {
@@ -76,6 +79,11 @@ export const WeightsProvider = ({ children }: { children: React.ReactNode }) => 
 
   useEffect(() => {
     fetchData();
+    const storedTheme = localStorage.getItem("theme");
+    if (storedTheme) {
+      document.documentElement.setAttribute("data-theme", storedTheme);
+      setTheme(storedTheme);
+    }
     return () => {
       setWeights([]);
       setUser(null);
@@ -87,13 +95,19 @@ export const WeightsProvider = ({ children }: { children: React.ReactNode }) => 
 
   if (!user) return null;
 
-  return <WeightsContext.Provider value={{ weights, user, error, refreshWeights }}>{children}</WeightsContext.Provider>;
+  const handleThemeChange = (newTheme: string) => {
+    localStorage.setItem("theme", newTheme);
+    document.documentElement.setAttribute("data-theme", newTheme);
+    setTheme(newTheme);
+  };
+
+  return <DataContext.Provider value={{ weights, user, error, refreshWeights, theme, handleThemeChange }}>{children}</DataContext.Provider>;
 };
 
-export const useWeightsContext = (): WeightsContextType => {
-  const context = useContext(WeightsContext);
+export const useDataContext = (): WeightsContextType => {
+  const context = useContext(DataContext);
   if (!context) {
-    throw new Error("useWeightsContext must be used within a WeightsProvider");
+    throw new Error("useDataContextt must be used within a WeightsProvider");
   }
   return context;
 };

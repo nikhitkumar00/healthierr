@@ -1,9 +1,9 @@
-import { useWeightsContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/WeightsContext";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router";
 
 const UserInfo = () => {
-  const { user } = useWeightsContext();
+  const { user } = useDataContext();
 
   return (
     <Link

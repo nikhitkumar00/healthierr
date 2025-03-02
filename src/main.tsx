@@ -3,15 +3,16 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import LazyWrapper from "./components/Loaders/LazyWrapper.tsx";
-import Profile from "./pages/Profile.tsx";
-import { Toaster } from "sonner";
 
 // Lazy-loaded components
-const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard.tsx"));
 const Layout = lazy(() => import("./layouts/Layout.tsx"));
-const Login = lazy(() => import("./pages/Login.tsx"));
+const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard.tsx"));
 const Log = lazy(() => import("./pages/Log.tsx"));
 const Add = lazy(() => import("./pages/Add.tsx"));
+const Profile = lazy(() => import("./pages/Profile.tsx"));
+const Login = lazy(() => import("./pages/Login.tsx"));
+const Signup = lazy(() => import("./pages/Signup.tsx"));
+const Toaster = lazy(() => import("sonner").then((module) => ({ default: module.Toaster })));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -66,6 +67,14 @@ createRoot(document.getElementById("root")!).render(
           element={
             <LazyWrapper>
               <Login />
+            </LazyWrapper>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <LazyWrapper>
+              <Signup />
             </LazyWrapper>
           }
         />
