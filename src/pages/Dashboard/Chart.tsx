@@ -28,7 +28,7 @@ const Chart = () => {
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-base-100 p-3 rounded-md shadow-lg border border-base-300">
+        <div className="bg-primary/20 p-3 rounded-md shadow-lg border border-base-300">
           <p className="font-medium">{label}</p>
           <p className="text-primary font-bold">{`${payload[0].value} kg`}</p>
           {user.target && (
@@ -47,7 +47,7 @@ const Chart = () => {
   };
 
   return (
-    <div className="w-full h-[400px] p-2 bg-base-100 rounded-xl shadow-sm">
+    <div className="w-full h-[400px] p-2 bg-base-100 rounded-xl shadow">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={last30DaysData}
