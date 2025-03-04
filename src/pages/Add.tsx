@@ -75,7 +75,7 @@ export default function AddWeightForm() {
   return (
     <div className="flex justify-center items-center p-5">
       <fieldset className="fieldset w-96 bg-base-200 border border-base-300 p-4 rounded-box">
-        <legend className="text-xl font-semibold">Log Your Weight</legend>
+        <legend className="text-xl font-semibold">Add Your Weight</legend>
         {error && <p className="text-sm text-error text-center mb-4">{error}</p>}
         <form action={formAction} className="space-y-4">
           {/* Date Picker */}

@@ -1,4 +1,4 @@
-import { StrictMode, lazy } from "react";
+import { lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { createRoot } from "react-dom/client";
 import "./index.css";
@@ -15,7 +15,7 @@ const Signup = lazy(() => import("./pages/Signup.tsx"));
 const Toaster = lazy(() => import("sonner").then((module) => ({ default: module.Toaster })));
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
+  <>
     <BrowserRouter>
       <Routes>
         {/* Protected Routes (Requires Authentication) */}
@@ -60,7 +60,6 @@ createRoot(document.getElementById("root")!).render(
             }
           />
         </Route>
-
         {/* Public Routes (No Authentication Required) */}
         <Route
           path="/login"
@@ -81,5 +80,5 @@ createRoot(document.getElementById("root")!).render(
       </Routes>
     </BrowserRouter>
     <Toaster />
-  </StrictMode>
+  </>
 );
