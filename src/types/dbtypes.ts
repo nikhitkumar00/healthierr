@@ -14,5 +14,5 @@ export type WeightData = {
   date: string;
   weight: number;
   bmi: number;
-  change: number | null;
+  change: number;
 };

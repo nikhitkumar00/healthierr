@@ -82,7 +82,6 @@ const Chart = () => {
             y={user.target}
             label={{
               value: "Target",
-              position: "right",
               fill: "var(--color-primary)",
               fontSize: 12,
             }}

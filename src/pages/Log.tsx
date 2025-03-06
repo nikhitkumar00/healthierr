@@ -25,13 +25,13 @@ const Log = () => {
             <td className="text-center">{weight.bmi}</td>
             <td
               className={cn("flex items-center justify-end", {
-                "text-red-500": weight.change && weight.change > 0,
-                "text-green-500": weight.change && weight.change < 0,
-                "text-blue-500": !weight.change || weight.change === 0,
+                "text-red-500": weight.change > 0,
+                "text-green-500": weight.change < 0,
+                "text-blue-500": weight.change === 0,
               })}
             >
-              {weight.change && weight.change}
-              {!weight.change || weight.change === 0 ? <Minus /> : weight.change < 0 ? <ChevronsDown /> : <ChevronsUp />}
+              {weight.change}
+              {weight.change === 0 ? <Minus /> : weight.change < 0 ? <ChevronsDown /> : <ChevronsUp />}
             </td>
           </tr>
         ))}

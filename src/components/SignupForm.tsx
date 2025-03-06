@@ -18,6 +18,11 @@ export default function SignupForm({ className, ...props }: React.ComponentProps
     const gender = formData.get("gender") as string;
     const target = formData.get("target") as string;
 
+    if (password.length < 8 || password.length > 20 || !/[0-9]/.test(password)) {
+      toast.error("Password must be between 8 and 20 characters and contain at least one number");
+      return { success: false };
+    }
+
     if (password !== confirmPassword) {
       toast.error("Passwords do not match");
       return { success: false };

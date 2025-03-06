@@ -1,57 +1,84 @@
 import { cn } from "@/lib/utils";
 import { useDataContext } from "@/context/WeightsContext";
 
+const getStatusColors = (isPositive: boolean, type: "success" | "error" | "warning" = "success") => {
+  if (type === "error") {
+    return {
+      bgClassName: isPositive ? "bg-error/10" : "bg-success/10",
+      valueClassName: isPositive ? "text-error" : "text-success",
+      descClassName: isPositive ? "text-error/70" : "text-success/70",
+    };
+  }
+  if (type === "warning") {
+    return {
+      bgClassName: isPositive ? "bg-warning/10" : "bg-success/10",
+      valueClassName: isPositive ? "text-warning" : "text-success",
+      descClassName: isPositive ? "text-warning/70" : "text-success/70",
+    };
+  }
+  return {
+    bgClassName: "bg-success/10",
+    valueClassName: "text-success",
+    descClassName: "text-success/70",
+  };
+};
+
+const formatWeight = (weight: number) => `${weight} kg`;
+const formatDifference = (diff: number) => `${Math.abs(diff).toFixed(1)}kg`;
+
 const Cards = () => {
   const { weights, user } = useDataContext();
 
-  if (!weights.length) return <div>No weight data available</div>;
+  if (!weights.length) return <div className="text-center p-4 text-base-content/70">No weight data available</div>;
 
+  // Extract basic data
   const currentWeight = weights[0]?.weight || 0;
-  const totalDays = weights.length || 0;
-  const weightChange = (weights[0].weight - weights[weights.length - 1].weight).toFixed(2);
   const currentBMI = weights[0].bmi;
-
   const targetWeight = user.target;
-  const height = user.height / 100; // Convert height to meters
+
+  // Calculate BMI range
+  const heightInMeters = user.height / 100;
+  const heightSquared = heightInMeters * heightInMeters;
   const healthyBMIRange = {
-    min: (18.5 * height * height).toFixed(1),
-    max: (24.9 * height * height).toFixed(1),
+    min: Number((18.5 * heightSquared).toFixed(1)),
+    max: Number((24.9 * heightSquared).toFixed(1)),
   };
+
+  // Determine BMI status
+  const isOverweight = currentWeight > healthyBMIRange.max;
+  const isUnderweight = currentWeight < healthyBMIRange.min;
+  const isHealthyBMI = !isOverweight && !isUnderweight;
+
+  // Calculate differences
+  const targetDifference = currentWeight - targetWeight;
+  const bmiDifference = isOverweight ? currentWeight - healthyBMIRange.max : isUnderweight ? healthyBMIRange.min - currentWeight : 0;
 
   const cardData = [
     {
       title: "Current Weight",
-      value: `${currentWeight} kg`,
-      description: currentWeight > targetWeight ? `${(currentWeight - targetWeight).toFixed(1)}kg to reach target weight` : "Target weight achieved!",
-      bgClassName: currentWeight > targetWeight ? "bg-error/10" : "bg-success/10",
-      valueClassName: currentWeight > targetWeight ? "text-error" : "text-success",
-      descClassName: currentWeight > targetWeight ? "text-error/70" : "text-success/70",
+      value: formatWeight(currentWeight),
+      description: targetDifference > 0 ? `${formatDifference(targetDifference)} to reach target weight` : "Target weight achieved!",
+      ...getStatusColors(targetDifference > 0, "error"),
     },
     {
       title: "Current BMI",
-      value: `${currentBMI}`,
-      description:
-        currentWeight > Number(healthyBMIRange.max)
-          ? `${(currentWeight - Number(healthyBMIRange.max)).toFixed(1)}kg to reach healthy BMI`
-          : currentWeight < Number(healthyBMIRange.min)
-          ? `${(Number(healthyBMIRange.min) - currentWeight).toFixed(1)}kg to reach healthy BMI`
-          : "Healthy BMI achieved!",
-      bgClassName: currentWeight > Number(healthyBMIRange.max) || currentWeight < Number(healthyBMIRange.min) ? "bg-warning/10" : "bg-success/10",
-      valueClassName: currentWeight > Number(healthyBMIRange.max) || currentWeight < Number(healthyBMIRange.min) ? "text-warning" : "text-success",
-      descClassName:
-        currentWeight > Number(healthyBMIRange.max) || currentWeight < Number(healthyBMIRange.min) ? "text-warning/70" : "text-success/70",
+      value: currentBMI.toString(),
+      description: isHealthyBMI ? "Healthy BMI achieved!" : `${formatDifference(bmiDifference)} to reach healthy BMI`,
+      ...getStatusColors(!isHealthyBMI, "warning"),
     },
     {
-      title: "Total Days Tracked",
-      value: `${totalDays}`,
+      title: "Goal Progress",
+      value: `${Math.min(100, Math.max(0, ((user.target - currentWeight) / (user.target - weights[weights.length - 1].weight) * 100))).toFixed(1)}%`,
+      description: `${weights.length} days of consistent tracking`,
       bgClassName: "bg-info/10",
       valueClassName: "text-info",
+      descClassName: "text-info/70",
     },
     {
       title: "Change in Weight",
-      value: `${Number(weightChange) >= 0 ? "+" : ""}${weightChange} kg`,
-      bgClassName: Number(weightChange) <= 0 ? "bg-success/10" : "bg-error/10",
-      valueClassName: Number(weightChange) <= 0 ? "text-success" : "text-error",
+      value: weights.length > 1 ? `${weights[0].change >= 0 ? "+" : ""}${weights[0].change} kg` : "No change",
+      description: weights.length > 1 ? `You ${weights[0].change > 0 ? "gained" : "lost"} ${Math.abs(weights[0].change)} kg since last entry` : undefined,
+      ...getStatusColors(weights.length > 1 && weights[0].change > 0, "error"),
     },
   ];
 
@@ -62,7 +89,7 @@ const Cards = () => {
           <div className="card-body p-4 gap-2">
             <h3 className="card-title text-sm text-base-content/70 mb-0">{card.title}</h3>
             <div className={cn("text-xl font-semibold", card.valueClassName)}>{card.value}</div>
-            {card.description && <p className={cn("text-xs mt-1", card.descClassName)}>{card.description}</p>}
+            {"description" in card && <p className={cn("text-xs mt-1", card.descClassName)}>{card.description}</p>}
           </div>
         </div>
       ))}

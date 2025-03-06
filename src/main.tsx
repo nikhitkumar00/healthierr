@@ -79,6 +79,6 @@ createRoot(document.getElementById("root")!).render(
         />
       </Routes>
     </BrowserRouter>
-    <Toaster />
+    <Toaster richColors />
   </>
 );
