@@ -2,14 +2,18 @@ import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { pb } from "@/database/db";
-import { useDataContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/Context";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-export default function AddWeightForm() {
+interface AddWeightFormData {
+  date: Date;
+  weight: number;
+}
+const AddWeightForm: React.FC = () => {
   const navigate = useNavigate();
   const { weights, refreshWeights } = useDataContext();
-  const [formData, setFormData] = useState({ date: new Date(), weight: 0 });
+  const [formData, setFormData] = useState<AddWeightFormData>({ date: new Date(), weight: 0 });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -73,44 +77,61 @@ export default function AddWeightForm() {
   };
 
   return (
-    <div className="flex justify-center items-center p-5">
+    <div className="flex justify-center items-center p-5" role="main" aria-label="Add weight form">
       <fieldset className="fieldset w-96 bg-base-200 border border-base-300 p-4 rounded-box">
         <legend className="text-xl font-semibold">Add Your Weight</legend>
-        {error && <p className="text-sm text-error text-center mb-4">{error}</p>}
-        <form action={formAction} className="space-y-4">
-          {/* Date Picker */}
-          <label className="label">Date</label>
-          <input
-            type="date"
-            className="input w-full"
-            value={formData.date.toISOString().split("T")[0]}
-            onChange={(e) => setFormData({ ...formData, date: new Date(e.target.value) })}
-          />
-          <input type="hidden" name="date" value={formData.date.toISOString()} />
-          {/* Weight Input */}
-          <label className="label">Weight (kg)</label>
-          <div className="flex items-center gap-2">
-            <button className="btn btn-outline btn-square" type="button" onClick={() => adjustWeight(-0.1)}>
-              <Minus />
-            </button>
-            <input
-              type="number"
-              name="weight"
-              step="0.1"
-              value={formData.weight}
-              onChange={(e) => setFormData({ ...formData, weight: parseFloat(e.target.value) || 0 })}
-              className="input w-full"
-            />
-            <button className="btn btn-outline btn-square" type="button" onClick={() => adjustWeight(0.1)}>
-              <Plus />
-            </button>
+        {error && (
+          <div role="alert" className="text-sm text-error text-center mb-4">
+            {error}
           </div>
-          {/* Submit Button */}
-          <button type="submit" className="btn btn-primary w-full mt-6" disabled={isPending}>
+        )}
+        <form action={formAction} className="space-y-4" aria-label="Weight entry form">
+          <div className="form-control">
+            <label htmlFor="date" className="label">
+              <span className="label-text">Date</span>
+            </label>
+            <input
+              id="date"
+              type="date"
+              className="input w-full"
+              value={formData.date.toISOString().split("T")[0]}
+              onChange={(e) => setFormData({ ...formData, date: new Date(e.target.value) })}
+              aria-label="Select date"
+            />
+            <input type="hidden" name="date" value={formData.date.toISOString()} />
+          </div>
+
+          <div className="form-control">
+            <label htmlFor="weight" className="label">
+              <span className="label-text">Weight (kg)</span>
+            </label>
+            <div className="flex items-center gap-2">
+              <button className="btn btn-outline btn-square" type="button" onClick={() => adjustWeight(-0.1)} aria-label="Decrease weight">
+                <Minus aria-hidden="true" />
+              </button>
+              <input
+                id="weight"
+                type="number"
+                name="weight"
+                step="0.1"
+                value={formData.weight}
+                onChange={(e) => setFormData({ ...formData, weight: parseFloat(e.target.value) || 0 })}
+                className="input w-full"
+                aria-label="Weight in kilograms"
+              />
+              <button className="btn btn-outline btn-square" type="button" onClick={() => adjustWeight(0.1)} aria-label="Increase weight">
+                <Plus aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" className="btn btn-primary w-full mt-6" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Logging..." : "Add Weight"}
           </button>
         </form>
       </fieldset>
     </div>
   );
-}
+};
+
+export default AddWeightForm;

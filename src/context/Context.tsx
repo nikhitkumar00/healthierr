@@ -15,6 +15,12 @@ interface WeightsContextType {
 
 const DataContext = createContext<WeightsContextType | undefined>(undefined);
 
+/**
+ * Processes raw weight data and calculates derived metrics
+ * @param weights - Array of raw weight entries
+ * @param userHeight - User's height in centimeters
+ * @returns Processed weight data with BMI and change calculations
+ */
 const processWeightData = (weights: Weight[], userHeight: number): WeightData[] => {
   const heightInMeters = userHeight / 100;
 
@@ -34,14 +40,29 @@ const processWeightData = (weights: Weight[], userHeight: number): WeightData[] 
   });
 };
 
+/**
+ * Fetches weight records for a specific user
+ * @param userId - User's unique identifier
+ * @param userHeight - User's height in centimeters
+ * @returns Promise resolving to processed weight data
+ */
 const fetchWeights = async (userId: string, userHeight: number): Promise<WeightData[]> => {
-  const rawWeights = await pb.collection("weight_tracker").getFullList<Weight>({
-    sort: "-date",
-    filter: `user = "${userId}"`,
-  });
-  return processWeightData(rawWeights, userHeight);
+  try {
+    const rawWeights = await pb.collection("weight_tracker").getFullList<Weight>({
+      sort: "-date",
+      filter: `user = "${userId}"`,
+    });
+    return processWeightData(rawWeights, userHeight);
+  } catch (error) {
+    console.error("Error fetching weights:", error);
+    throw error;
+  }
 };
 
+/**
+ * Context provider component for weight-related data
+ * Manages user data, weight records, and theme preferences
+ */
 export const WeightsProvider = ({ children }: { children: React.ReactNode }) => {
   const [weights, setWeights] = useState<WeightData[]>([]);
   const [user, setUser] = useState<RecordModel | null>(null);

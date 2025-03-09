@@ -1,4 +1,4 @@
-import { useDataContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/Context";
 
 interface Theme {
   name: string;
@@ -10,6 +10,10 @@ interface ThemeCategory {
   themes: Theme[];
 }
 
+/**
+ * Predefined theme categories with their respective themes
+ * Organized into Basic, Colorful, Professional, and Creative categories
+ */
 const themeCategories: ThemeCategory[] = [
   {
     name: "Basic",
@@ -68,26 +72,32 @@ const themeCategories: ThemeCategory[] = [
   },
 ];
 
-const ThemeSelector = () => {
+/**
+ * ThemeSelector component that allows users to customize the application's theme
+ * Displays theme options organized by categories
+ * Supports various theme styles including basic, colorful, professional, and creative options
+ */
+const ThemeSelector: React.FC = () => {
   const { theme: currentTheme, handleThemeChange } = useDataContext();
 
   return (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold">Theme Customization</h3>
+    <section className="space-y-4" role="region" aria-labelledby="theme-title">
+      <h3 id="theme-title" className="text-lg font-semibold">
+        Theme Customization
+      </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {themeCategories.map((category) => (
           <div key={category.name} className="card bg-base-200 hover:shadow-md transition-shadow">
             <div className="card-body p-4">
               <h4 className="card-title text-sm font-medium mb-2">{category.name}</h4>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label={`${category.name} themes`}>
                 {category.themes.map((theme) => (
                   <button
                     key={theme.value}
-                    className={`btn normal-case transition-colors ${
-                      currentTheme === theme.value ? "btn-primary" : "btn-ghost hover:btn-primary/20"
-                    }`}
+                    className={`btn normal-case transition-colors ${currentTheme === theme.value ? "btn-primary" : "btn-ghost hover:btn-primary/20"}`}
                     onClick={() => handleThemeChange(theme.value)}
                     aria-label={`Switch to ${theme.name} theme`}
+                    aria-pressed={currentTheme === theme.value}
                   >
                     {theme.name}
                   </button>
@@ -97,7 +107,7 @@ const ThemeSelector = () => {
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -1,49 +1,6 @@
-import { useDataContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/Context";
 import { cn } from "@/lib/utils";
-
-interface BMICategory {
-  name: string;
-  startValue: number;
-  endValue: number;
-  fill: string;
-  textColor: string;
-  bgColor: string;
-}
-
-const BMI_CATEGORIES: BMICategory[] = [
-  {
-    name: "Underweight",
-    startValue: 0,
-    endValue: 18.5,
-    fill: "var(--color-info)",
-    textColor: "text-info",
-    bgColor: "bg-info/10",
-  },
-  {
-    name: "Healthy",
-    startValue: 18.5,
-    endValue: 24.9,
-    fill: "var(--color-success)",
-    textColor: "text-success",
-    bgColor: "bg-success/10",
-  },
-  {
-    name: "Overweight",
-    startValue: 24.9,
-    endValue: 29.9,
-    fill: "var(--color-warning)",
-    textColor: "text-warning",
-    bgColor: "bg-warning/10",
-  },
-  {
-    name: "Obese",
-    startValue: 29.9,
-    endValue: 40,
-    fill: "var(--color-error)",
-    textColor: "text-error",
-    bgColor: "bg-error/10",
-  },
-];
+import { BMICategory, BMI_CATEGORIES, getBMICategory, calculateBMIProgress } from "@/constants/bmiConstants";
 
 interface RadialProgressProps {
   value: number;
@@ -63,6 +20,7 @@ const RadialProgress = ({ value, category, bmi }: RadialProgressProps) => (
         } as React.CSSProperties
       }
       role="progressbar"
+      aria-label={`BMI progress: ${bmi.toFixed(2)}, Category: ${category.name}`}
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -91,15 +49,6 @@ const CategoryList = ({ categories }: CategoryListProps) => (
     ))}
   </div>
 );
-
-const getBMICategory = (bmi: number): BMICategory =>
-  BMI_CATEGORIES.find((category) => bmi <= category.endValue) || BMI_CATEGORIES[BMI_CATEGORIES.length - 1];
-
-const calculateBMIProgress = (bmi: number, category: BMICategory): number => {
-  const range = category.endValue - category.startValue;
-  const progress = ((bmi - category.startValue) / range) * 100;
-  return Math.min(Math.max(progress, 0), 100);
-};
 
 const BMIGauge = () => {
   const { weights } = useDataContext();

@@ -1,4 +1,4 @@
-import { useDataContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/Context";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useState } from "react";
 

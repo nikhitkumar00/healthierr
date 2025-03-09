@@ -59,7 +59,15 @@ const Water = () => {
       </div>
 
       <div className="w-full bg-base-200 rounded-full h-4 mb-4">
-        <div className="bg-primary h-4 rounded-full transition-all duration-300 ease-in-out" style={{ width: `${progress}%` }} />
+        <div
+          className="bg-primary h-4 rounded-full transition-all duration-300 ease-in-out"
+          style={{ width: `${progress}%` }}
+          role="progressbar"
+          aria-label="Water intake progress"
+          aria-valuenow={waterIntake}
+          aria-valuemin={0}
+          aria-valuemax={2000}
+        />
       </div>
 
       <div className="flex flex-col gap-4 items-center">

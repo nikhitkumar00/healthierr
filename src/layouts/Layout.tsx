@@ -1,21 +1,26 @@
 import Dock from "@/components/Dock";
 import Header from "@/components/Header";
-import { WeightsProvider } from "@/context/WeightsContext";
+import { WeightsProvider } from "@/context/Context";
 import { Outlet } from "react-router";
 
-const SidebarLayout = () => {
+/**
+ * MainLayout component that provides the base structure for the application
+ * Includes header, content area with routing outlet, and navigation dock
+ * Wrapped with WeightsProvider for global state management
+ */
+const MainLayout = () => {
   return (
     <main className="h-dvh flex flex-col">
       <WeightsProvider>
         <Header />
-        <section className="flex-1 h-1 overflow-auto">
+        <section className="flex-1 h-1 overflow-auto" role="main">
           <Outlet />
         </section>
-        <div className="h-12" />
+        <div className="h-12" aria-hidden="true" />
         <Dock />
       </WeightsProvider>
     </main>
   );
 };
 
-export default SidebarLayout;
+export default MainLayout;

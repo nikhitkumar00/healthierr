@@ -1,4 +1,4 @@
-import { useDataContext } from "@/context/WeightsContext";
+import { useDataContext } from "@/context/Context";
 import { cn } from "@/lib/utils";
 import { ChevronsDown, ChevronsUp, Minus } from "lucide-react";
 
