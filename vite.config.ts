@@ -16,6 +16,35 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+        runtimeCaching: [
+          // Caches GET requests
+          {
+            urlPattern: /^https:\/\/vertical-satisfied\.pockethost\.io\/.*$/,
+            handler: "NetworkFirst",
+            method: "GET",
+            options: {
+              cacheName: "api-cache",
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 2 * 24 * 60 * 60, // 2 days
+              },
+            },
+          },
+          // Caches POST requests with background sync
+          {
+            urlPattern: /^https:\/\/vertical-satisfied\.pockethost\.io\/.*$/,
+            handler: "NetworkOnly",
+            method: "POST",
+            options: {
+              backgroundSync: {
+                name: "api-cache",
+                options: {
+                  maxRetentionTime: 24 * 60, // Retry for max of 24 Hours
+                },
+              },
+            },
+          },
+        ],
       },
       manifest: {
         name: "Healthierr",

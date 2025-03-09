@@ -6,7 +6,7 @@ import UserInfo from "./UserInfo";
  */
 const Header: React.FC = () => {
   return (
-    <header className="navbar" role="banner">
+    <header className="navbar fixed bg-base-100" role="banner">
       <div className="flex-1">
         <h1 className="text-lg font-semibold">Healthierr</h1>
       </div>

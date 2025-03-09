@@ -13,6 +13,7 @@ const MainLayout = () => {
     <main className="h-dvh flex flex-col">
       <WeightsProvider>
         <Header />
+        <div className="h-16" aria-hidden="true" />
         <section className="flex-1 h-1 overflow-auto" role="main">
           <Outlet />
         </section>
