@@ -58,7 +58,7 @@ const AddWeightForm: React.FC = () => {
           error: () => {
             if (!window.navigator.onLine) {
               toast.info("No internet connection, data will be synced when you come back online");
-              return "Failed to log weight";
+              return;
             }
             return "Failed to log weight";
           },
