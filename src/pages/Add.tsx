@@ -92,9 +92,9 @@ const AddWeightForm: React.FC = () => {
           </div>
         )}
         <form action={formAction} className="space-y-4" aria-label="Weight entry form">
-          <div className="form-control">
-            <label htmlFor="date" className="label">
-              <span className="label-text">Date</span>
+          <div>
+            <label htmlFor="date" className="fieldset-label">
+              Date
             </label>
             <input
               id="date"
@@ -107,9 +107,9 @@ const AddWeightForm: React.FC = () => {
             <input type="hidden" name="date" value={formData.date.toISOString()} />
           </div>
 
-          <div className="form-control">
-            <label htmlFor="weight" className="label">
-              <span className="label-text">Weight (kg)</span>
+          <div>
+            <label htmlFor="weight" className="fieldset-label">
+              Weight (kg)
             </label>
             <div className="flex items-center gap-2">
               <button className="btn btn-outline btn-square" type="button" onClick={() => adjustWeight(-0.1)} aria-label="Decrease weight">

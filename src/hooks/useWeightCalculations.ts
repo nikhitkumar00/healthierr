@@ -7,13 +7,6 @@ import { useMemo } from "react";
 export interface WeightCalculations {
   currentWeight: number;
   currentBMI: number;
-  targetWeight: number;
-  healthyBMIRange: {
-    min: number;
-    max: number;
-  };
-  isOverweight: boolean;
-  isUnderweight: boolean;
   isHealthyBMI: boolean;
   targetDifference: number;
   bmiDifference: number;
@@ -38,24 +31,21 @@ export const useWeightCalculations = (): WeightCalculations | null => {
     // Extract basic data with safe fallbacks
     const currentWeight = weights[0]?.weight ?? 0;
     const currentBMI = weights[0]?.bmi ?? 0;
-    const targetWeight = user.target;
 
-    // Calculate BMI range using memoized values
+    // Calculate BMI range
     const heightInMeters = user.height / 100;
     const heightSquared = heightInMeters * heightInMeters;
-    const healthyBMIRange = {
-      min: Number((18.5 * heightSquared).toFixed(1)),
-      max: Number((24.9 * heightSquared).toFixed(1)),
-    };
+    const healthyMin = Number((18.5 * heightSquared).toFixed(1));
+    const healthyMax = Number((24.9 * heightSquared).toFixed(1));
 
     // Determine BMI status using calculated ranges
-    const isOverweight = currentWeight > healthyBMIRange.max;
-    const isUnderweight = currentWeight < healthyBMIRange.min;
+    const isOverweight = currentWeight > healthyMax;
+    const isUnderweight = currentWeight < healthyMin;
     const isHealthyBMI = !isOverweight && !isUnderweight;
 
     // Calculate weight differences
-    const targetDifference = currentWeight - targetWeight;
-    const bmiDifference = isOverweight ? currentWeight - healthyBMIRange.max : isUnderweight ? healthyBMIRange.min - currentWeight : 0;
+    const targetDifference = currentWeight - user.target;
+    const bmiDifference = isOverweight ? currentWeight - healthyMax : isUnderweight ? healthyMin - currentWeight : 0;
 
     // Calculate weekly change with data validation
     const hasEnoughData = weights.length >= 7;
@@ -68,10 +58,6 @@ export const useWeightCalculations = (): WeightCalculations | null => {
     return {
       currentWeight,
       currentBMI,
-      targetWeight,
-      healthyBMIRange,
-      isOverweight,
-      isUnderweight,
       isHealthyBMI,
       targetDifference,
       bmiDifference,

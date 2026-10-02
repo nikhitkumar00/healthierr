@@ -2,6 +2,23 @@ import { useDataContext } from "@/context/Context";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useState } from "react";
 
+const CustomTooltip = ({ active, payload, label, target }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-primary/20 p-3 rounded-md shadow-lg border border-base-300">
+        <p className="font-medium">{label}</p>
+        <p className="text-primary font-bold">{`${payload[0].value} kg`}</p>
+        {target && (
+          <p className="text-xs text-base-content/70">
+            {payload[0].value > target ? `${(payload[0].value - target).toFixed(1)}kg above target` : payload[0].value < target ? `${(target - payload[0].value).toFixed(1)}kg below target` : "At target weight!"}
+          </p>
+        )}
+      </div>
+    );
+  }
+  return null;
+};
+
 const Chart = () => {
   const { weights, user, error } = useDataContext();
   const [opacity, setOpacity] = useState(1);
@@ -17,35 +34,6 @@ const Chart = () => {
     }))
     .reverse();
 
-  const handleMouseEnter = () => {
-    setOpacity(0.8);
-  };
-
-  const handleMouseLeave = () => {
-    setOpacity(1);
-  };
-
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-primary/20 p-3 rounded-md shadow-lg border border-base-300">
-          <p className="font-medium">{label}</p>
-          <p className="text-primary font-bold">{`${payload[0].value} kg`}</p>
-          {user.target && (
-            <p className="text-xs text-base-content/70">
-              {payload[0].value > user.target
-                ? `${(payload[0].value - user.target).toFixed(1)}kg above target`
-                : payload[0].value < user.target
-                ? `${(user.target - payload[0].value).toFixed(1)}kg below target`
-                : "At target weight!"}
-            </p>
-          )}
-        </div>
-      );
-    }
-    return null;
-  };
-
   return (
     <div className="w-full h-[400px] p-2 bg-base-100 rounded-xl shadow">
       <ResponsiveContainer width="100%" height="100%">
@@ -57,8 +45,8 @@ const Chart = () => {
             left: 0,
             bottom: 20,
           }}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
+          onMouseEnter={() => setOpacity(0.8)}
+          onMouseLeave={() => setOpacity(1)}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
           <XAxis
@@ -77,7 +65,7 @@ const Chart = () => {
             axisLine={{ stroke: "rgba(0,0,0,0.1)" }}
             tickLine={{ stroke: "rgba(0,0,0,0.1)" }}
           />
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip content={<CustomTooltip target={user.target} />} />
           <ReferenceLine
             y={user.target}
             label={{

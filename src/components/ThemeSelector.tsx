@@ -94,7 +94,7 @@ const ThemeSelector: React.FC = () => {
                 {category.themes.map((theme) => (
                   <button
                     key={theme.value}
-                    className={`btn normal-case transition-colors ${currentTheme === theme.value ? "btn-primary" : "btn-ghost hover:btn-primary/20"}`}
+                    className={`btn normal-case transition-colors ${currentTheme === theme.value ? "btn-primary" : "btn-ghost hover:bg-primary/20"}`}
                     onClick={() => handleThemeChange(theme.value)}
                     aria-label={`Switch to ${theme.name} theme`}
                     aria-pressed={currentTheme === theme.value}

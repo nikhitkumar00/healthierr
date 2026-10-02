@@ -35,7 +35,7 @@ const processWeightData = (weights: Weight[], userHeight: number): WeightData[] 
       date: entry.date,
       weight: weightNumber,
       bmi: parseFloat(bmi.toFixed(2)),
-      change: change !== null ? parseFloat(change.toFixed(2)) : 0,
+      change: parseFloat(change.toFixed(2)),
     };
   });
 };

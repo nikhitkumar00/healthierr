@@ -130,73 +130,77 @@ const Profile = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Name</span>
-                <span className="label-text-alt text-error">*</span>
+            <div>
+              <label htmlFor="name" className="fieldset-label w-full">
+                Name
+                <span className="ms-auto text-error">*</span>
               </label>
               <input
                 type="text"
+                id="name"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="input input-bordered w-full"
+                className="input w-full"
                 placeholder="Your name"
                 required
               />
             </div>
 
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Email</span>
+            <div>
+              <label htmlFor="email" className="fieldset-label w-full">
+                Email
               </label>
               <input
+                id="email"
                 type="email"
                 value={user.email}
                 disabled
-                className="input input-bordered w-full opacity-70"
+                className="input w-full opacity-70"
                 placeholder="your.email@example.com"
               />
             </div>
 
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Height (cm)</span>
-                <span className="label-text-alt text-error">*</span>
+            <div>
+              <label htmlFor="height" className="fieldset-label w-full">
+                Height (cm)
+                <span className="ms-auto text-error">*</span>
               </label>
               <input
                 type="number"
+                id="height"
                 name="height"
                 value={formData.height}
                 onChange={handleChange}
-                className="input input-bordered w-full"
+                className="input w-full"
                 placeholder="Height in centimeters"
                 required
               />
             </div>
 
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Age</span>
-                <span className="label-text-alt text-error">*</span>
+            <div>
+              <label htmlFor="age" className="fieldset-label w-full">
+                Age
+                <span className="ms-auto text-error">*</span>
               </label>
               <input
                 type="number"
+                id="age"
                 name="age"
                 value={formData.age}
                 onChange={handleChange}
-                className="input input-bordered w-full"
+                className="input w-full"
                 placeholder="Your age"
                 required
               />
             </div>
 
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Gender</span>
-                <span className="label-text-alt text-error">*</span>
+            <div>
+              <label htmlFor="gender" className="fieldset-label w-full">
+                Gender
+                <span className="ms-auto text-error">*</span>
               </label>
-              <select name="gender" value={formData.gender} onChange={handleChange} className="select select-bordered w-full" required>
+              <select id="gender" name="gender" value={formData.gender} onChange={handleChange} className="select w-full" required>
                 <option value="" disabled>
                   Select gender
                 </option>
@@ -205,16 +209,17 @@ const Profile = () => {
               </select>
             </div>
 
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Target Weight (kg)</span>
+            <div>
+              <label htmlFor="target" className="fieldset-label w-full">
+                Target Weight (kg)
               </label>
               <input
                 type="number"
+                id="target"
                 name="target"
                 value={formData.target}
                 onChange={handleChange}
-                className="input input-bordered w-full"
+                className="input w-full"
                 placeholder="Your target weight"
                 step="0.1"
               />

@@ -1,6 +1,12 @@
 import { History, Home, Plus } from "lucide-react";
 import { NavLink } from "react-router";
 
+const ITEMS = [
+  { to: "/log", tip: "Log", label: "View weight log", Icon: History },
+  { to: "/", tip: "Home", label: "Go to home", Icon: Home },
+  { to: "/add", tip: "Add", label: "Add new weight", Icon: Plus },
+];
+
 /**
  * Navigation dock component that provides quick access to main app features
  * Displays at the bottom of the screen with icon-based navigation
@@ -8,21 +14,13 @@ import { NavLink } from "react-router";
 const Dock: React.FC = () => {
   return (
     <nav className="dock dock-xs" role="navigation" aria-label="Main navigation">
-      <div className="tooltip" data-tip="Log">
-        <NavLink to="/log" className={({ isActive }) => (isActive ? "*:text-accent" : "")} aria-label="View weight log">
-          <History aria-hidden="true" />
-        </NavLink>
-      </div>
-      <div className="tooltip" data-tip="Home">
-        <NavLink to="/" className={({ isActive }) => (isActive ? "*:text-accent" : "")} aria-label="Go to home">
-          <Home aria-hidden="true" />
-        </NavLink>
-      </div>
-      <div className="tooltip" data-tip="Add">
-        <NavLink to="/add" className={({ isActive }) => (isActive ? "*:text-accent" : "")} aria-label="Add new weight">
-          <Plus aria-hidden="true" />
-        </NavLink>
-      </div>
+      {ITEMS.map(({ to, tip, label, Icon }) => (
+        <div key={to} className="tooltip" data-tip={tip}>
+          <NavLink to={to} className={({ isActive }) => (isActive ? "*:text-accent" : "")} aria-label={label}>
+            <Icon aria-hidden="true" />
+          </NavLink>
+        </div>
+      ))}
     </nav>
   );
 };

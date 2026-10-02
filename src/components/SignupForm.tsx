@@ -69,7 +69,7 @@ export default function SignupForm({ className, ...props }: React.ComponentProps
 
   return (
     <form action={formAction} className={cn("w-full", className)} {...props}>
-      <fieldset className="fieldset w-xs bg-base-200 border border-base-300 p-4 rounded-box">
+      <fieldset className="fieldset w-full bg-base-200 border border-base-300 p-4 rounded-box">
         <legend className="fieldset-legend text-lg font-medium">Sign Up</legend>
 
         <div className="space-y-4">
